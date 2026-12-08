@@ -16,7 +16,9 @@ model User {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  workouts  Workout[]
+  workouts          Workout[]
+  weightEntries     WeightEntry[]
+  bodyMeasurements  BodyMeasurement[]
 }
 
 model Workout {
@@ -29,6 +31,32 @@ model Workout {
   notes       String?
   workoutDate DateTime @default(now())
   createdAt   DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model WeightEntry {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  weight    Float
+  entryDate DateTime @default(now())
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, entryDate])
+}
+
+model BodyMeasurement {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  chest     Float?
+  waist     Float?
+  hips      Float?
+  arms      Float?
+  thighs    Float?
+  entryDate DateTime @default(now())
+  createdAt DateTime @default(now())
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 }

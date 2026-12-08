@@ -2,7 +2,8 @@
 const express = require("express");
 const cors = require("cors");
 require("dotenv").config();
-
+const weightRoutes = require("./routes/weightRoutes");
+const measurementRoutes = require("./routes/measurementRoutes");
 const cookieParser = require("cookie-parser");
 const authRoutes = require("./routes/authRoutes");
 const prisma = require("./config/db");
@@ -18,6 +19,8 @@ app.use(cookieParser());
 // Authentication routes
 app.use("/api/auth", authRoutes);
 app.use("/api/workouts", workoutRoutes);
+app.use("/api/weight", weightRoutes);
+app.use("/api/measurements", measurementRoutes);
 
 // Home route
 app.get("/", (req, res) => {
