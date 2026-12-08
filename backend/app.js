@@ -9,7 +9,7 @@ const authRoutes = require("./routes/authRoutes");
 const prisma = require("./config/db");
 const isLoggedIn = require("./middleware/authMiddleware");
 const workoutRoutes = require("./routes/workoutRoutes");
-
+const nutritionRoutes = require("./routes/nutritionRoutes");
 const app = express();
 
 app.use(cors());
@@ -21,6 +21,7 @@ app.use("/api/auth", authRoutes);
 app.use("/api/workouts", workoutRoutes);
 app.use("/api/weight", weightRoutes);
 app.use("/api/measurements", measurementRoutes);
+app.use("/api/nutrition", nutritionRoutes);
 
 // Home route
 app.get("/", (req, res) => {
