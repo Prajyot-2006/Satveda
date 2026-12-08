@@ -1,18 +1,28 @@
+
 const express = require("express");
 const cors = require("cors");
 require("dotenv").config();
 
+const cookieParser = require("cookie-parser");
+const authRoutes = require("./routes/authRoutes");
 const prisma = require("./config/db");
+const isLoggedIn = require("./middleware/authMiddleware");
 
 const app = express();
 
 app.use(cors());
 app.use(express.json());
+app.use(cookieParser());
 
+// Authentication routes
+app.use("/api/auth", authRoutes);
+
+// Home route
 app.get("/", (req, res) => {
     res.send("Satveda Backend is running!");
 });
 
+// Database test route
 app.get("/db-test", async (req, res) => {
     try {
         const users = await prisma.user.findMany();
@@ -22,10 +32,20 @@ app.get("/db-test", async (req, res) => {
             users: users,
         });
     } catch (error) {
+        console.error("Database error:", error);
+
         res.status(500).json({
             message: "Database query failed",
         });
     }
+});
+
+// Protected route - Get logged-in user
+app.get("/api/auth/me", isLoggedIn, (req, res) => {
+    res.status(200).json({
+        message: "User authenticated successfully",
+        user: req.user,
+    });
 });
 
 const PORT = process.env.PORT || 5000;
