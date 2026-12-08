@@ -129,7 +129,21 @@ const login = async (req, res) => {
     }
 };
 
+// Logout
+const logout = (req, res) => {
+    res.clearCookie("token", {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === "production",
+        sameSite: "lax",
+    });
+
+    return res.status(200).json({
+        message: "Logout successful",
+    });
+};
+
 module.exports = {
     signup,
     login,
+    logout
 };

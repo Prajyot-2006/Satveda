@@ -7,6 +7,7 @@ const cookieParser = require("cookie-parser");
 const authRoutes = require("./routes/authRoutes");
 const prisma = require("./config/db");
 const isLoggedIn = require("./middleware/authMiddleware");
+const workoutRoutes = require("./routes/workoutRoutes");
 
 const app = express();
 
@@ -16,6 +17,7 @@ app.use(cookieParser());
 
 // Authentication routes
 app.use("/api/auth", authRoutes);
+app.use("/api/workouts", workoutRoutes);
 
 // Home route
 app.get("/", (req, res) => {
