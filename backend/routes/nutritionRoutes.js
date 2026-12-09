@@ -11,6 +11,12 @@ const {
     getDailyNutrition,
 } = require("../controllers/nutritionController");
 
+const {
+    recognizeFood,
+    saveRecognizedMeal,
+} = require("../controllers/foodRecognitionController");
+
+const upload = require("../middleware/uploadMiddleware");
 const isLoggedIn = require("../middleware/authMiddleware");
 
 // Meal routes
@@ -24,5 +30,20 @@ router.get("/daily-summary", isLoggedIn, getDailyNutrition);
 router.post("/meals/:mealId/items", isLoggedIn, addFoodItem);
 router.put("/items/:id", isLoggedIn, updateFoodItem);
 router.delete("/items/:id", isLoggedIn, deleteFoodItem);
+
+// AI food recognition
+router.post(
+    "/recognize",
+    isLoggedIn,
+    upload.single("image"),
+    recognizeFood
+);
+
+// Save recognized meal
+router.post(
+    "/save-recognized",
+    isLoggedIn,
+    saveRecognizedMeal
+);
 
 module.exports = router;

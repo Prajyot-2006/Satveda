@@ -1,61 +1,116 @@
 
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import axios from "axios";
+
 function Login() {
-  return (
-    <div className="min-h-screen bg-gray-50 flex items-center justify-center p-6">
+    const navigate = useNavigate();
 
-      <div className="bg-white w-full max-w-md p-8 rounded-xl shadow-sm">
+    const [email, setEmail] = useState("");
+    const [password, setPassword] = useState("");
+    const [message, setMessage] = useState("");
+    const [loading, setLoading] = useState(false);
 
-        <h1 className="text-3xl font-bold text-green-700 text-center mb-2">
-          Satveda
-        </h1>
+    const handleLogin = async (e) => {
+        e.preventDefault();
 
-        <h2 className="text-xl font-semibold text-gray-900 text-center mb-6">
-          Welcome Back
-        </h2>
+        try {
+            setLoading(true);
+            setMessage("");
 
-        <form className="space-y-5">
+            const response = await axios.post(
+                "http://localhost:5000/api/auth/login",
+                {
+                    email,
+                    password,
+                },
+                {
+                    withCredentials: true,
+                }
+            );
 
-          <div>
-            <label className="block text-gray-700 mb-2">
-              Email Address
-            </label>
+            setMessage(response.data.message || "Login successful!");
 
-            <input
-              type="email"
-              placeholder="Enter your email"
-              className="w-full border border-gray-300 rounded-lg px-4 py-3"
-            />
-          </div>
+            navigate("/nutrition");
 
-          <div>
-            <label className="block text-gray-700 mb-2">
-              Password
-            </label>
+        } catch (error) {
+            setMessage(
+                error.response?.data?.message || "Login failed."
+            );
+        } finally {
+            setLoading(false);
+        }
+    };
 
-            <input
-              type="password"
-              placeholder="Enter your password"
-              className="w-full border border-gray-300 rounded-lg px-4 py-3"
-            />
-          </div>
+    return (
+        <div className="min-h-screen bg-gray-50 flex items-center justify-center p-6">
 
-          <button
-            type="submit"
-            className="w-full bg-green-700 text-white py-3 rounded-lg hover:bg-green-800"
-          >
-            Login
-          </button>
+            <div className="bg-white w-full max-w-md p-8 rounded-xl shadow-sm">
 
-        </form>
+                <h1 className="text-3xl font-bold text-green-700 text-center mb-2">
+                    Satveda
+                </h1>
 
-        <p className="text-center text-gray-600 mt-6">
-          Don't have an account? Sign up
-        </p>
+                <h2 className="text-xl font-semibold text-gray-900 text-center mb-6">
+                    Welcome Back
+                </h2>
 
-      </div>
+                <form onSubmit={handleLogin} className="space-y-5">
 
-    </div>
-  );
+                    <div>
+                        <label className="block text-gray-700 mb-2">
+                            Email Address
+                        </label>
+
+                        <input
+                            type="email"
+                            placeholder="Enter your email"
+                            value={email}
+                            onChange={(e) => setEmail(e.target.value)}
+                            className="w-full border border-gray-300 rounded-lg px-4 py-3"
+                            required
+                        />
+                    </div>
+
+                    <div>
+                        <label className="block text-gray-700 mb-2">
+                            Password
+                        </label>
+
+                        <input
+                            type="password"
+                            placeholder="Enter your password"
+                            value={password}
+                            onChange={(e) => setPassword(e.target.value)}
+                            className="w-full border border-gray-300 rounded-lg px-4 py-3"
+                            required
+                        />
+                    </div>
+
+                    <button
+                        type="submit"
+                        disabled={loading}
+                        className="w-full bg-green-700 text-white py-3 rounded-lg hover:bg-green-800 disabled:opacity-50"
+                    >
+                        {loading ? "Logging in..." : "Login"}
+                    </button>
+
+                </form>
+
+                {message && (
+                    <p className="text-center text-sm mt-4 text-red-600">
+                        {message}
+                    </p>
+                )}
+
+                <p className="text-center text-gray-600 mt-6">
+                    Don't have an account? Sign up
+                </p>
+
+            </div>
+
+        </div>
+    );
 }
 
 export default Login;
