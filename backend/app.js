@@ -13,6 +13,8 @@ const nutritionRoutes = require("./routes/nutritionRoutes");
 const dashboardRoutes = require("./routes/dashboardRoutes");
 const aiCoachRoutes = require("./routes/aiCoachRoutes");
 const paymentRoutes = require("./routes/paymentRoutes");
+const profileRoutes = require("./routes/profileRoutes");
+const adminRoutes = require("./routes/adminRoutes");
 const app = express();
 
 app.use(cors({
@@ -31,6 +33,8 @@ app.use("/api/nutrition", nutritionRoutes);
 app.use("/api/dashboard", dashboardRoutes);
 app.use("/api/ai-coach", aiCoachRoutes);
 app.use("/api/payments", paymentRoutes);
+app.use("/api/profile", profileRoutes);
+app.use("/api/admin", adminRoutes);
 
 // Home route
 app.get("/", (req, res) => {
