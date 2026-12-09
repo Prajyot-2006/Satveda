@@ -9,6 +9,8 @@ import WeightTracking from "./pages/WeightTracking";
 import AICoach from "./pages/AICoach";
 import Login from "./pages/Login";
 import Signup from "./pages/Signup";
+import Premium from "./pages/Premium";
+
 
 function App() {
   return (
@@ -21,6 +23,7 @@ function App() {
       <Route path="/ai-coach" element={<AICoach />} />
       <Route path="/login" element={<Login />} />
       <Route path="/signup" element={<Signup />} />
+      <Route path="/premium" element={<Premium />} />
     </Routes>
   );
 }
