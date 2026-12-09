@@ -8,15 +8,29 @@ const razorpay = new Razorpay({
     key_secret: process.env.RAZORPAY_KEY_SECRET,
 });
 
-const PREMIUM_PRICE = 19900; // ₹199
+// Available subscription plans
+const PLANS = {
+    monthly: { amount: 8900, days: 30 },
+    quarterly: { amount: 24900, days: 90 },
+    annual: { amount: 79900, days: 365 },
+};
 
 // Create Razorpay order
 const createOrder = async (req, res) => {
     try {
         const userId = req.user.userId;
+        const { plan } = req.body;
+
+        const selectedPlan = PLANS[plan];
+
+        if (!selectedPlan) {
+            return res.status(400).json({
+                message: "Invalid subscription plan",
+            });
+        }
 
         const order = await razorpay.orders.create({
-            amount: PREMIUM_PRICE,
+            amount: selectedPlan.amount,
             currency: "INR",
             receipt: `satveda_${userId}_${Date.now()}`,
         });
@@ -27,6 +41,8 @@ const createOrder = async (req, res) => {
                 razorpayOrderId: order.id,
                 amount: order.amount,
                 currency: order.currency,
+                plan,
+                durationDays: selectedPlan.days,
                 status: "created",
             },
         });
@@ -39,6 +55,7 @@ const createOrder = async (req, res) => {
 
     } catch (error) {
         console.error("Create order error:", error);
+
         return res.status(500).json({
             message: "Unable to create payment order",
         });
@@ -60,7 +77,6 @@ const verifyPayment = async (req, res) => {
             });
         }
 
-        // Find order belonging to logged-in user
         const payment = await prisma.payment.findFirst({
             where: {
                 razorpayOrderId: razorpay_order_id,
@@ -80,7 +96,6 @@ const verifyPayment = async (req, res) => {
             });
         }
 
-        // Generate expected signature
         const expectedSignature = crypto
             .createHmac("sha256", process.env.RAZORPAY_KEY_SECRET)
             .update(`${razorpay_order_id}|${razorpay_payment_id}`)
@@ -98,7 +113,6 @@ const verifyPayment = async (req, res) => {
             });
         }
 
-        // Confirm payment directly with Razorpay
         const razorpayPayment = await razorpay.payments.fetch(
             razorpay_payment_id
         );
@@ -114,9 +128,21 @@ const verifyPayment = async (req, res) => {
             });
         }
 
+        // Validate stored subscription plan
+        const selectedPlan = PLANS[payment.plan];
+
+        if (
+            !selectedPlan ||
+            selectedPlan.amount !== payment.amount ||
+            selectedPlan.days !== payment.durationDays
+        ) {
+            return res.status(400).json({
+                message: "Invalid subscription details",
+            });
+        }
+
         const now = new Date();
 
-        // Update payment and activate Premium
         await prisma.$transaction(async (tx) => {
             const user = await tx.user.findUnique({
                 where: { id: req.user.userId },
@@ -129,7 +155,10 @@ const verifyPayment = async (req, res) => {
                     : now;
 
             const premiumUntil = new Date(startDate);
-            premiumUntil.setDate(premiumUntil.getDate() + 30);
+
+            premiumUntil.setDate(
+                premiumUntil.getDate() + selectedPlan.days
+            );
 
             await tx.payment.update({
                 where: { id: payment.id },
@@ -145,6 +174,7 @@ const verifyPayment = async (req, res) => {
                 data: {
                     isPremium: true,
                     premiumUntil,
+                    subscriptionPlan: payment.plan,
                 },
             });
         });
@@ -155,6 +185,7 @@ const verifyPayment = async (req, res) => {
 
     } catch (error) {
         console.error("Verify payment error:", error);
+
         return res.status(500).json({
             message: "Unable to verify payment",
         });

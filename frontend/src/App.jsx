@@ -1,5 +1,6 @@
 
 import { Routes, Route } from "react-router-dom";
+import Navbar from "./components/Navbar";
 
 import Home from "./pages/Home";
 import Dashboard from "./pages/Dashboard";
@@ -10,21 +11,33 @@ import AICoach from "./pages/AICoach";
 import Login from "./pages/Login";
 import Signup from "./pages/Signup";
 import Premium from "./pages/Premium";
+import ForgotPassword from "./pages/ForgotPassword";
+import ResetPassword from "./pages/ResetPassword";
+import Profile from "./pages/Profile";
+import Admin from "./pages/Admin";
 
 
 function App() {
   return (
-    <Routes>
-      <Route path="/" element={<Home />} />
-      <Route path="/dashboard" element={<Dashboard />} />
-      <Route path="/workouts" element={<Workouts />} />
-      <Route path="/nutrition" element={<Nutrition />} />
-      <Route path="/weight-tracking" element={<WeightTracking />} />
-      <Route path="/ai-coach" element={<AICoach />} />
-      <Route path="/login" element={<Login />} />
-      <Route path="/signup" element={<Signup />} />
-      <Route path="/premium" element={<Premium />} />
-    </Routes>
+    <>
+      <Navbar />
+
+      <Routes>
+        <Route path="/" element={<Home />} />
+        <Route path="/dashboard" element={<Dashboard />} />
+        <Route path="/workouts" element={<Workouts />} />
+        <Route path="/nutrition" element={<Nutrition />} />
+        <Route path="/weight-tracking" element={<WeightTracking />} />
+        <Route path="/ai-coach" element={<AICoach />} />
+        <Route path="/login" element={<Login />} />
+        <Route path="/signup" element={<Signup />} />
+        <Route path="/premium" element={<Premium />} />
+        <Route path="/forgot-password" element={<ForgotPassword />} />
+        <Route path="/reset-password" element={<ResetPassword />} />
+        <Route path="/profile" element={<Profile />} />
+        <Route path="/admin" element={<Admin />} />
+      </Routes>
+    </>
   );
 }
 

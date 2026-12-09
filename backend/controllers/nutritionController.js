@@ -1,4 +1,3 @@
-
 const prisma = require("../config/db");
 
 // Create a meal
@@ -232,12 +231,15 @@ const updateFoodItem = async (req, res) => {
 };
 
 
+
 const deleteFoodItem = async (req, res) => {
     try {
         const id = Number(req.params.id);
 
         if (!Number.isInteger(id) || id <= 0) {
-            return res.status(400).json({ message: "Invalid food item ID" });
+            return res.status(400).json({
+                message: "Invalid food item ID",
+            });
         }
 
         const existingItem = await prisma.mealItem.findFirst({
@@ -255,9 +257,30 @@ const deleteFoodItem = async (req, res) => {
             });
         }
 
+        // Delete the selected food item
         await prisma.mealItem.delete({
             where: { id },
         });
+
+        // Check whether the parent meal has any remaining food items
+        const remainingItems = await prisma.mealItem.count({
+            where: {
+                mealId: existingItem.mealId,
+            },
+        });
+
+        // Delete the meal if it is now empty
+        if (remainingItems === 0) {
+            await prisma.meal.delete({
+                where: {
+                    id: existingItem.mealId,
+                },
+            });
+
+            return res.status(200).json({
+                message: "Food item and empty meal deleted successfully",
+            });
+        }
 
         res.status(200).json({
             message: "Food item deleted successfully",
@@ -265,6 +288,7 @@ const deleteFoodItem = async (req, res) => {
 
     } catch (error) {
         console.error("Delete food item error:", error);
+
         res.status(500).json({
             message: "Failed to delete food item",
         });

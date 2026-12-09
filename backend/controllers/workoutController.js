@@ -8,10 +8,13 @@ const createWorkout = async (req, res) => {
         const validation = z.object({
             name: z.string().min(1),
             category: z.string().min(1),
-            duration: z.number().int().positive(),
-            calories: z.number().int().nonnegative().optional(),
+            duration: z.coerce.number().int().positive(),
+            calories: z.preprocess(
+                (value) => value === "" || value == null ? undefined : Number(value),
+                z.number().int().nonnegative().optional()
+            ),
             notes: z.string().optional(),
-            workoutDate: z.string().datetime().optional(),
+            workoutDate: z.coerce.date().optional(),
         }).safeParse(req.body);
 
         if (!validation.success) {
@@ -104,10 +107,13 @@ const updateWorkout = async (req, res) => {
         const validation = z.object({
             name: z.string().min(1).optional(),
             category: z.string().min(1).optional(),
-            duration: z.number().int().positive().optional(),
-            calories: z.number().int().nonnegative().nullable().optional(),
+            duration: z.coerce.number().int().positive().optional(),
+            calories: z.preprocess(
+                (value) => value === "" || value == null ? undefined : Number(value),
+                z.number().int().nonnegative().nullable().optional()
+            ),
             notes: z.string().nullable().optional(),
-            workoutDate: z.string().datetime().optional(),
+            workoutDate: z.coerce.date().optional(),
         }).refine(data => Object.keys(data).length > 0).safeParse(req.body);
 
         if (!validation.success) {

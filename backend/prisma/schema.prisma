@@ -15,20 +15,21 @@ model User {
   password  String
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
-  role String @default("USER")
+  role      String   @default("USER")
 
   // Existing relationships
-  workouts          Workout[]
-  weightEntries     WeightEntry[]
-  bodyMeasurements  BodyMeasurement[]
-  meals             Meal[]
+  workouts         Workout[]
+  weightEntries    WeightEntry[]
+  bodyMeasurements BodyMeasurement[]
+  meals            Meal[]
 
   // AI Coach usage
   aiCoachMessagesUsed Int @default(0)
 
   // Premium subscription
-  isPremium    Boolean  @default(false)
-  premiumUntil DateTime?
+  isPremium        Boolean  @default(false)
+  premiumUntil     DateTime?
+  subscriptionPlan String?
 
   // Payment relationship
   payments Payment[]
@@ -76,7 +77,6 @@ model BodyMeasurement {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
-
 model Meal {
   id        Int      @id @default(autoincrement())
   userId    Int
@@ -93,16 +93,16 @@ model Meal {
 }
 
 model MealItem {
-  id           Int      @id @default(autoincrement())
-  mealId       Int
-  foodName     String
+  id            Int      @id @default(autoincrement())
+  mealId        Int
+  foodName      String
   quantityGrams Float
-  calories     Float
-  protein      Float
+  calories      Float
+  protein       Float
   carbohydrates Float
-  fats         Float
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  fats          Float
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
 
   meal Meal @relation(fields: [mealId], references: [id], onDelete: Cascade)
 
@@ -112,14 +112,13 @@ model MealItem {
 model Payment {
   id                Int      @id @default(autoincrement())
   userId            Int
-
   razorpayOrderId   String   @unique
   razorpayPaymentId String?  @unique
-
   amount            Int
   currency          String   @default("INR")
+  plan              String   @default("monthly")
+  durationDays      Int      @default(30)
   status            String   @default("created")
-
   paidAt            DateTime?
   createdAt         DateTime @default(now())
   updatedAt         DateTime @updatedAt

@@ -1,6 +1,6 @@
 
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Link } from "react-router-dom";
 import axios from "axios";
 
 function Login() {
@@ -20,23 +20,15 @@ function Login() {
 
             const response = await axios.post(
                 "http://localhost:5000/api/auth/login",
-                {
-                    email,
-                    password,
-                },
-                {
-                    withCredentials: true,
-                }
+                { email, password },
+                { withCredentials: true }
             );
 
             setMessage(response.data.message || "Login successful!");
-
             navigate("/nutrition");
 
         } catch (error) {
-            setMessage(
-                error.response?.data?.message || "Login failed."
-            );
+            setMessage(error.response?.data?.message || "Login failed.");
         } finally {
             setLoading(false);
         }
@@ -44,7 +36,6 @@ function Login() {
 
     return (
         <div className="min-h-screen bg-gray-50 flex items-center justify-center p-6">
-
             <div className="bg-white w-full max-w-md p-8 rounded-xl shadow-sm">
 
                 <h1 className="text-3xl font-bold text-green-700 text-center mb-2">
@@ -61,7 +52,6 @@ function Login() {
                         <label className="block text-gray-700 mb-2">
                             Email Address
                         </label>
-
                         <input
                             type="email"
                             placeholder="Enter your email"
@@ -76,7 +66,6 @@ function Login() {
                         <label className="block text-gray-700 mb-2">
                             Password
                         </label>
-
                         <input
                             type="password"
                             placeholder="Enter your password"
@@ -85,6 +74,15 @@ function Login() {
                             className="w-full border border-gray-300 rounded-lg px-4 py-3"
                             required
                         />
+
+                        <div className="text-right mt-2">
+                            <Link
+                                to="/forgot-password"
+                                className="text-sm text-green-700 hover:underline"
+                            >
+                                Forgot Password?
+                            </Link>
+                        </div>
                     </div>
 
                     <button
@@ -104,11 +102,16 @@ function Login() {
                 )}
 
                 <p className="text-center text-gray-600 mt-6">
-                    Don't have an account? Sign up
+                    Don't have an account?{" "}
+                    <Link
+                        to="/signup"
+                        className="text-green-700 font-semibold hover:underline"
+                    >
+                        Sign up
+                    </Link>
                 </p>
 
             </div>
-
         </div>
     );
 }

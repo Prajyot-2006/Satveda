@@ -133,7 +133,7 @@ function AICoach() {
                                     href="/premium"
                                     className="inline-block bg-green-700 text-white px-6 py-3 rounded-lg hover:bg-green-800"
                                 >
-                                    Upgrade to Premium – ₹199
+                                    Upgrade to Premium – ₹89
                                 </a>
                             </div>
                         )}
