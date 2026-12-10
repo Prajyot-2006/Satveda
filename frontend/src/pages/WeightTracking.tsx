@@ -1,18 +1,42 @@
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type FormEvent, type ChangeEvent } from "react";
 import axios from "axios";
 
 const API = "http://localhost:5000/api";
 
+interface WeightEntry {
+  id: number;
+  weight: number;
+  entryDate: string;
+}
+
+interface BodyMeasurement {
+  id: number;
+  chest: number | null;
+  waist: number | null;
+  hips: number | null;
+  arms: number | null;
+  thighs: number | null;
+  entryDate: string;
+}
+
+interface BodyForm {
+  chest: string;
+  waist: string;
+  hips: string;
+  arms: string;
+  thighs: string;
+}
+
 function WeightTracking() {
-  const [weights, setWeights] = useState([]);
-  const [measurements, setMeasurements] = useState([]);
+  const [weights, setWeights] = useState<WeightEntry[]>([]);
+  const [measurements, setMeasurements] = useState<BodyMeasurement[]>([]);
   const [weight, setWeight] = useState("");
   const [weightDate, setWeightDate] = useState(
     new Date().toISOString().split("T")[0]
   );
 
-  const [body, setBody] = useState({
+  const [body, setBody] = useState<BodyForm>({
     chest: "",
     waist: "",
     hips: "",
@@ -27,7 +51,7 @@ function WeightTracking() {
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
 
-  const fetchData = async () => {
+  const fetchData = async (): Promise<void> => {
     try {
       const [weightRes, measurementRes] = await Promise.all([
         axios.get(`${API}/weight`, { withCredentials: true }),
@@ -36,17 +60,17 @@ function WeightTracking() {
 
       setWeights(
         weightRes.data.weightEntries ||
-        weightRes.data.entries ||
-        weightRes.data.weights ||
-        []
+          weightRes.data.entries ||
+          weightRes.data.weights ||
+          []
       );
 
-      setMeasurements(
-        measurementRes.data.measurements || []
-      );
-    } catch (error) {
+      setMeasurements(measurementRes.data.measurements || []);
+    } catch (error: unknown) {
       setMessage(
-        error.response?.data?.message || "Failed to load tracking data."
+        axios.isAxiosError<{ message?: string }>(error)
+          ? error.response?.data?.message || "Failed to load tracking data."
+          : "Failed to load tracking data."
       );
     }
   };
@@ -55,7 +79,9 @@ function WeightTracking() {
     fetchData();
   }, []);
 
-  const handleWeightSubmit = async (e) => {
+  const handleWeightSubmit = async (
+    e: FormEvent<HTMLFormElement>
+  ): Promise<void> => {
     e.preventDefault();
 
     try {
@@ -74,16 +100,20 @@ function WeightTracking() {
       setWeight("");
       setMessage("Weight added successfully.");
       await fetchData();
-    } catch (error) {
+    } catch (error: unknown) {
       setMessage(
-        error.response?.data?.message || "Failed to add weight."
+        axios.isAxiosError<{ message?: string }>(error)
+          ? error.response?.data?.message || "Failed to add weight."
+          : "Failed to add weight."
       );
     } finally {
       setLoading(false);
     }
   };
 
-  const handleMeasurementSubmit = async (e) => {
+  const handleMeasurementSubmit = async (
+    e: FormEvent<HTMLFormElement>
+  ): Promise<void> => {
     e.preventDefault();
 
     const data = Object.fromEntries(
@@ -120,13 +150,22 @@ function WeightTracking() {
 
       setMessage("Body measurements saved successfully.");
       await fetchData();
-    } catch (error) {
+    } catch (error: unknown) {
       setMessage(
-        error.response?.data?.message || "Failed to save measurements."
+        axios.isAxiosError<{ message?: string }>(error)
+          ? error.response?.data?.message || "Failed to save measurements."
+          : "Failed to save measurements."
       );
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleBodyChange = (
+    field: keyof BodyForm,
+    e: ChangeEvent<HTMLInputElement>
+  ): void => {
+    setBody({ ...body, [field]: e.target.value });
   };
 
   const currentWeight = weights[0]?.weight;
@@ -141,7 +180,6 @@ function WeightTracking() {
         Monitor your weight and track your body measurements.
       </p>
 
-      {/* Summary Cards */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         <div className="bg-white p-6 rounded-xl shadow-sm">
           <h2 className="text-lg font-semibold text-gray-700">
@@ -170,7 +208,6 @@ function WeightTracking() {
         </div>
       </div>
 
-      {/* Add Weight */}
       <div className="bg-white p-6 rounded-xl shadow-sm mt-8">
         <h2 className="text-xl font-bold mb-4">Add Weight</h2>
 
@@ -206,7 +243,6 @@ function WeightTracking() {
         </form>
       </div>
 
-      {/* Add Body Measurements */}
       <div className="bg-white p-6 rounded-xl shadow-sm mt-8">
         <h2 className="text-xl font-bold mb-4">
           Add Body Measurements (cm)
@@ -214,7 +250,7 @@ function WeightTracking() {
 
         <form onSubmit={handleMeasurementSubmit}>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {Object.keys(body).map((field) => (
+            {(Object.keys(body) as Array<keyof BodyForm>).map((field) => (
               <input
                 key={field}
                 type="number"
@@ -222,9 +258,7 @@ function WeightTracking() {
                 min="0.1"
                 placeholder={`${field.charAt(0).toUpperCase()}${field.slice(1)} (cm)`}
                 value={body[field]}
-                onChange={(e) =>
-                  setBody({ ...body, [field]: e.target.value })
-                }
+                onChange={(e) => handleBodyChange(field, e)}
                 className="border rounded-lg p-3"
               />
             ))}
@@ -252,7 +286,6 @@ function WeightTracking() {
         <p className="mt-4 text-sm text-gray-700">{message}</p>
       )}
 
-      {/* Weight History */}
       <div className="bg-white p-6 rounded-xl shadow-sm mt-8">
         <h2 className="text-xl font-bold mb-4">Weight History</h2>
 
@@ -271,7 +304,6 @@ function WeightTracking() {
         )}
       </div>
 
-      {/* Measurement History */}
       <div className="bg-white p-6 rounded-xl shadow-sm mt-8">
         <h2 className="text-xl font-bold mb-4">
           Body Measurement History
@@ -288,12 +320,13 @@ function WeightTracking() {
                 {new Date(entry.entryDate).toLocaleDateString()}
               </p>
               <div className="grid grid-cols-2 md:grid-cols-5 gap-3 text-sm">
-                {["chest", "waist", "hips", "arms", "thighs"].map((field) =>
-                  entry[field] != null ? (
-                    <p key={field}>
-                      {field}: {entry[field]} cm
-                    </p>
-                  ) : null
+                {(["chest", "waist", "hips", "arms", "thighs"] as const).map(
+                  (field) =>
+                    entry[field] != null ? (
+                      <p key={field}>
+                        {field}: {entry[field]} cm
+                      </p>
+                    ) : null
                 )}
               </div>
             </div>

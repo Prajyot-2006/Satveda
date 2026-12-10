@@ -1,7 +1,15 @@
 
-import { useState } from "react";
+import { useState, type FormEvent, type ChangeEvent } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import axios from "axios";
+
+interface AuthResponse {
+  message?: string;
+}
+
+interface ErrorResponse {
+  message?: string;
+}
 
 function Signup() {
   const navigate = useNavigate();
@@ -13,7 +21,9 @@ function Signup() {
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
 
-  const handleSignup = async (e) => {
+  const handleSignup = async (
+    e: FormEvent<HTMLFormElement>
+  ): Promise<void> => {
     e.preventDefault();
 
     if (password !== confirmPassword) {
@@ -25,7 +35,7 @@ function Signup() {
       setLoading(true);
       setMessage("");
 
-      const response = await axios.post(
+      const response = await axios.post<AuthResponse>(
         "http://localhost:5000/api/auth/signup",
         {
           name,
@@ -40,10 +50,11 @@ function Signup() {
       setMessage(response.data.message || "Signup successful!");
 
       navigate("/login");
-
-    } catch (error) {
+    } catch (error: unknown) {
       setMessage(
-        error.response?.data?.message || "Signup failed."
+        axios.isAxiosError<ErrorResponse>(error)
+          ? error.response?.data?.message || "Signup failed."
+          : "Signup failed."
       );
     } finally {
       setLoading(false);
@@ -53,7 +64,6 @@ function Signup() {
   return (
     <div className="min-h-screen bg-gray-50 flex items-center justify-center p-6">
       <div className="bg-white w-full max-w-md p-8 rounded-xl shadow-sm">
-
         <h1 className="text-3xl font-bold text-green-700 text-center mb-2">
           Satveda
         </h1>
@@ -63,7 +73,6 @@ function Signup() {
         </h2>
 
         <form onSubmit={handleSignup} className="space-y-5">
-
           <div>
             <label className="block text-gray-700 mb-2">
               Full Name
@@ -73,7 +82,9 @@ function Signup() {
               type="text"
               placeholder="Enter your name"
               value={name}
-              onChange={(e) => setName(e.target.value)}
+              onChange={(e: ChangeEvent<HTMLInputElement>) =>
+                setName(e.target.value)
+              }
               className="w-full border border-gray-300 rounded-lg px-4 py-3"
               required
             />
@@ -88,7 +99,9 @@ function Signup() {
               type="email"
               placeholder="Enter your email"
               value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              onChange={(e: ChangeEvent<HTMLInputElement>) =>
+                setEmail(e.target.value)
+              }
               className="w-full border border-gray-300 rounded-lg px-4 py-3"
               required
             />
@@ -103,7 +116,9 @@ function Signup() {
               type="password"
               placeholder="Create a password"
               value={password}
-              onChange={(e) => setPassword(e.target.value)}
+              onChange={(e: ChangeEvent<HTMLInputElement>) =>
+                setPassword(e.target.value)
+              }
               className="w-full border border-gray-300 rounded-lg px-4 py-3"
               minLength={8}
               required
@@ -119,7 +134,9 @@ function Signup() {
               type="password"
               placeholder="Confirm your password"
               value={confirmPassword}
-              onChange={(e) => setConfirmPassword(e.target.value)}
+              onChange={(e: ChangeEvent<HTMLInputElement>) =>
+                setConfirmPassword(e.target.value)
+              }
               className="w-full border border-gray-300 rounded-lg px-4 py-3"
               required
             />
@@ -132,7 +149,6 @@ function Signup() {
           >
             {loading ? "Creating Account..." : "Sign Up"}
           </button>
-
         </form>
 
         {message && (
@@ -147,7 +163,6 @@ function Signup() {
             Login
           </Link>
         </p>
-
       </div>
     </div>
   );

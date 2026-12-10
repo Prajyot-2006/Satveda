@@ -16,7 +16,6 @@ import ResetPassword from "./pages/ResetPassword";
 import Profile from "./pages/Profile";
 import Admin from "./pages/Admin";
 
-
 function App() {
   return (
     <>
