@@ -52,30 +52,28 @@ function Navbar() {
   };
 
   return (
-<nav
-  className="sticky top-0 z-50 w-full border-b border-white/10 bg-black text-white"
-  style={navStyle}
->
+    <nav
+      className="sticky top-0 z-50 w-full border-b border-white/10 bg-black text-white"
+      style={navStyle}
+    >
       <div className="mx-auto flex min-h-28 w-full max-w-[1400px] items-center justify-between px-6 py-5 sm:px-8 lg:px-10">
 
-        {/* Logo */}
-        {/* Logo */}
         {/* Logo */}
         <Link
           to="/"
           onClick={closeMenu}
-          className="flex items-center -translate-x-40"
+          className="flex shrink-0 items-center -translate-x-24 "
         >
-        <img
-          src="/images/satveda-logo.png"
-          alt="Satveda"
-          className="h-24 w-auto max-w-none object-contain"
-        />
+          <img
+            src="/images/satveda-logo.png"
+            alt="Satveda"
+            className="h-24 w-auto max-w-none object-contain"
+          />
         </Link>
 
         {/* Desktop Navigation */}
         <div
-          className="hidden items-center gap-12 translate-x-80 lg:flex"
+          className="ml-auto hidden items-center gap-8 lg:flex lg:translate-x-18 "
           style={{ fontSize: "19x" }}
         >
           {isLoggedIn ? (
