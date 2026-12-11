@@ -3,7 +3,7 @@ import { useEffect, useState, type FormEvent, type ChangeEvent } from "react";
 import axios from "axios";
 import { Link } from "react-router-dom";
 
-const API = "http://localhost:5000";
+const API = "https://satveda.onrender.com";
 
 interface ProfileData {
   id: number;

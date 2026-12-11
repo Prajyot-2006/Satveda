@@ -41,7 +41,7 @@ function ResetPassword() {
       setMessage("");
 
       const response = await axios.post<ResetPasswordResponse>(
-        "http://localhost:5000/api/auth/reset-password",
+        "https://satveda.onrender.com/api/auth/reset-password",
         {
           token,
           newPassword,

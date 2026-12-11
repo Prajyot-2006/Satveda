@@ -16,7 +16,7 @@ import {
   X,
 } from "lucide-react";
 
-const API_URL = "http://localhost:5000/api/nutrition";
+const API_URL = "https://satveda.onrender.com/api/nutrition";
 
 interface FoodForm {
   foodName: string;

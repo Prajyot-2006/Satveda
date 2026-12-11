@@ -4,7 +4,7 @@ import type { ChangeEvent, FormEvent } from "react";
 import axios from "axios";
 import { Dumbbell, Flame, CalendarDays, Clock, Zap, Pencil, Trash2 } from "lucide-react";
 
-const API = "http://localhost:5000/api/workouts";
+const API = "https://satveda.onrender.com/api/workouts";
 
 interface Workout {
   id: number;

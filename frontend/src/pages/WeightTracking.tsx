@@ -2,7 +2,7 @@
 import { useEffect, useState, type FormEvent, type ChangeEvent } from "react";
 import axios from "axios";
 
-const API = "http://localhost:5000/api";
+const API = "https://satveda.onrender.com/api";
 
 interface WeightEntry {
   id: number;

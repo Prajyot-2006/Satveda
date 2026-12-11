@@ -72,13 +72,13 @@ function Dashboard() {
       try {
         const [summaryResponse, trendsResponse, profileResponse] =
           await Promise.all([
-            axios.get("http://localhost:5000/api/dashboard/summary", {
+            axios.get("https://satveda.onrender.com/api/dashboard/summary", {
               withCredentials: true,
             }),
-            axios.get("http://localhost:5000/api/dashboard/trends", {
+            axios.get("https://satveda.onrender.com/api/dashboard/trends", {
               withCredentials: true,
             }),
-            axios.get<ProfileData>("http://localhost:5000/api/profile", {
+            axios.get<ProfileData>("https://satveda.onrender.com/api/profile", {
               withCredentials: true,
             }),
           ]);

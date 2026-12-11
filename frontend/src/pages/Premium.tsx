@@ -2,7 +2,7 @@
 import { useState } from "react";
 import axios from "axios";
 
-const API_URL = "http://localhost:5000/api";
+const API_URL = "https://satveda.onrender.com/api";
 
 interface Plan {
   id: "monthly" | "quarterly" | "annual";

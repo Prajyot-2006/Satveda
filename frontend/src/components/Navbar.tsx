@@ -14,7 +14,7 @@ function Navbar() {
   useEffect(() => {
     const checkLogin = async () => {
       try {
-        await axios.get("http://localhost:5000/api/auth/me", {
+        await axios.get("https://satveda.onrender.com/api/auth/me", {
           withCredentials: true,
         });
         setIsLoggedIn(true);
@@ -29,7 +29,7 @@ function Navbar() {
   const handleLogout = async (): Promise<void> => {
     try {
       await axios.post(
-        "http://localhost:5000/api/auth/logout",
+        "https://satveda.onrender.com/api/auth/logout",
         {},
         { withCredentials: true }
       );

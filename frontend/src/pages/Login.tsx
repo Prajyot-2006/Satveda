@@ -29,7 +29,7 @@ function Login() {
       setMessage("");
 
       const response = await axios.post<AuthResponse>(
-        "http://localhost:5000/api/auth/login",
+        "https://satveda.onrender.com/api/auth/login",
         { email, password },
         { withCredentials: true }
       );

@@ -36,7 +36,7 @@ function Signup() {
       setMessage("");
 
       const response = await axios.post<AuthResponse>(
-        "http://localhost:5000/api/auth/signup",
+        "https://satveda.onrender.com/api/auth/signup",
         {
           name,
           email,

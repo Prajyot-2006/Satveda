@@ -44,7 +44,7 @@ function AICoach() {
     const fetchSubscription = async (): Promise<void> => {
       try {
         const response = await axios.get<ProfileResponse>(
-          "http://localhost:5000/api/profile",
+          "https://satveda.onrender.com/api/profile",
           { withCredentials: true }
         );
 
@@ -79,7 +79,7 @@ function AICoach() {
 
     try {
       const response = await axios.post<CoachResponse>(
-        "http://localhost:5000/api/ai-coach/chat",
+        "https://satveda.onrender.com/api/ai-coach/chat",
         { message: userMessage },
         { withCredentials: true }
       );

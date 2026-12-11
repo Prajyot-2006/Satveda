@@ -2,7 +2,7 @@ import { useState, type ChangeEvent } from "react";
 import axios from "axios";
 import { Camera, Upload, Sparkles, Utensils, CheckCircle2 } from "lucide-react";
 
-const API = "http://localhost:5000";
+const API = "https://satveda.onrender.com";
 
 type MealType = "breakfast" | "lunch" | "dinner" | "snacks";
 
