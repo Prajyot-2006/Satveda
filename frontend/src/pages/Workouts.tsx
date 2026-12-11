@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import type { ChangeEvent, FormEvent } from "react";
 import axios from "axios";
+import { Dumbbell, Flame, CalendarDays, Clock, Zap, Pencil, Trash2 } from "lucide-react";
 
 const API = "http://localhost:5000/api/workouts";
 
@@ -188,197 +189,258 @@ function Workouts() {
   };
 
   if (loading) {
-    return <p className="text-center mt-10">Loading workouts...</p>;
+    return (
+      <main className="flex min-h-screen items-center justify-center bg-[#080808]">
+        <p className="text-xl font-semibold text-orange-500">
+          Loading workouts...
+        </p>
+      </main>
+    );
   }
 
+  const inputClass =
+    "w-full border border-white/15 bg-[#090909] px-5 py-4 text-base text-white outline-none transition placeholder:text-gray-500 focus:border-orange-500";
+
   return (
-    <div className="min-h-screen bg-gray-50 p-8">
-      <h1 className="text-3xl font-bold text-gray-900 mb-2">
-        Workout Tracking
-      </h1>
+    <main className="min-h-screen w-full bg-[#080808] px-5 py-12 text-white sm:px-8 lg:px-12">
+      <div className="mx-auto w-full max-w-[1600px]">
 
-      <p className="text-gray-600 mb-8">
-        Track your workouts and monitor your exercise activity.
-      </p>
+        {/* Page Heading */}
+        <div className="mb-12">
+          <p className="mb-3 text-sm font-bold uppercase tracking-[0.3em] text-orange-500">
+            Build consistency
+          </p>
 
-      {/* Workout Summary */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
-        <div className="bg-white p-6 rounded-xl shadow-sm">
-          <h2 className="text-lg font-semibold text-gray-700">
-            Total Workouts
-          </h2>
-          <p className="text-3xl font-bold text-green-700 mt-3">
-            {workouts.length}
+          <h1 className="text-4xl font-extrabold uppercase tracking-tight text-white sm:text-5xl">
+            Workout <span className="text-orange-500">Tracking.</span>
+          </h1>
+
+          <p className="mt-4 text-lg text-gray-400">
+            Track your workouts and monitor your exercise activity.
           </p>
         </div>
 
-        <div className="bg-white p-6 rounded-xl shadow-sm">
-          <h2 className="text-lg font-semibold text-gray-700">
-            Workout Streak
-          </h2>
-          <p className="text-3xl font-bold text-green-700 mt-3">
-            {getStreak()} Days
-          </p>
-        </div>
-      </div>
-
-      {/* Add / Edit Workout */}
-      <div className="bg-white p-6 rounded-xl shadow-sm mb-8">
-        <h2 className="text-xl font-bold mb-5">
-          {editingId ? "Edit Workout" : "Add Workout"}
-        </h2>
-
-        <form
-          onSubmit={handleSubmit}
-          className="grid grid-cols-1 md:grid-cols-2 gap-4"
-        >
-          <input
-            type="text"
-            name="name"
-            placeholder="Workout name"
-            value={form.name}
-            onChange={handleChange}
-            className="border rounded-lg px-4 py-3"
-            required
-          />
-
-          <input
-            type="text"
-            name="category"
-            placeholder="Category (Cardio, Strength, etc.)"
-            value={form.category}
-            onChange={handleChange}
-            className="border rounded-lg px-4 py-3"
-            required
-          />
-
-          <input
-            type="number"
-            name="duration"
-            placeholder="Duration (minutes)"
-            value={form.duration}
-            onChange={handleChange}
-            className="border rounded-lg px-4 py-3"
-            min="1"
-            required
-          />
-
-          <input
-            type="number"
-            name="calories"
-            placeholder="Calories burned"
-            value={form.calories}
-            onChange={handleChange}
-            className="border rounded-lg px-4 py-3"
-            min="0"
-            required
-          />
-
-          <input
-            type="date"
-            name="workoutDate"
-            value={form.workoutDate}
-            onChange={handleChange}
-            className="border rounded-lg px-4 py-3"
-            required
-          />
-
-          <input
-            type="text"
-            name="notes"
-            placeholder="Notes (optional)"
-            value={form.notes}
-            onChange={handleChange}
-            className="border rounded-lg px-4 py-3"
-          />
-
-          <div className="md:col-span-2 flex gap-3">
-            <button
-              type="submit"
-              disabled={saving}
-              className="bg-green-700 text-white px-6 py-3 rounded-lg hover:bg-green-800 disabled:opacity-50"
-            >
-              {saving
-                ? "Saving..."
-                : editingId
-                  ? "Update Workout"
-                  : "Add Workout"}
-            </button>
-
-            {editingId && (
-              <button
-                type="button"
-                onClick={handleCancelEdit}
-                className="bg-gray-500 text-white px-6 py-3 rounded-lg"
-              >
-                Cancel
-              </button>
-            )}
+        {/* Workout Summary */}
+        <section className="mb-12">
+          <div className="mb-6 flex items-center gap-3">
+            <div className="h-7 w-1 bg-orange-500" />
+            <h2 className="text-2xl font-bold uppercase tracking-wide sm:text-3xl">
+              Your Activity
+            </h2>
           </div>
-        </form>
 
-        {message && (
-          <p className="mt-4 text-sm text-gray-700">{message}</p>
-        )}
-      </div>
-
-      {/* Workout History */}
-      <div className="bg-white p-6 rounded-xl shadow-sm">
-        <h2 className="text-xl font-bold text-gray-900 mb-4">
-          Workout History
-        </h2>
-
-        {workouts.length === 0 ? (
-          <p className="text-gray-500">No workouts recorded yet.</p>
-        ) : (
-          <div className="space-y-4">
-            {workouts.map((workout) => (
-              <div
-                key={workout.id}
-                className="border rounded-lg p-4 flex flex-col md:flex-row md:items-center justify-between gap-4"
-              >
-                <div>
-                  <h3 className="font-semibold text-lg">
-                    {workout.name}
-                  </h3>
-
-                  <p className="text-gray-600">
-                    {workout.category} • {workout.duration} minutes
-                  </p>
-
-                  <p className="text-gray-600">
-                    {workout.calories} calories •{" "}
-                    {new Date(workout.workoutDate).toLocaleDateString()}
-                  </p>
-
-                  {workout.notes && (
-                    <p className="text-gray-500 mt-1">
-                      {workout.notes}
-                    </p>
-                  )}
-                </div>
-
-                <div className="flex gap-3">
-                  <button
-                    onClick={() => handleEdit(workout)}
-                    className="bg-blue-600 text-white px-4 py-2 rounded-lg"
-                  >
-                    Edit
-                  </button>
-
-                  <button
-                    onClick={() => handleDelete(workout.id)}
-                    className="bg-red-600 text-white px-4 py-2 rounded-lg"
-                  >
-                    Delete
-                  </button>
-                </div>
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+            <div className="border border-white/10 bg-[#111111] p-8 transition hover:border-orange-500/50">
+              <div className="flex items-center justify-between">
+                <h3 className="text-lg font-semibold uppercase tracking-wider text-gray-400">
+                  Total Workouts
+                </h3>
+                <Dumbbell size={25} className="text-orange-500" />
               </div>
-            ))}
+
+              <p className="mt-5 text-4xl font-extrabold text-orange-500 sm:text-5xl">
+                {workouts.length}
+              </p>
+            </div>
+
+            <div className="border border-white/10 bg-[#111111] p-8 transition hover:border-orange-500/50">
+              <div className="flex items-center justify-between">
+                <h3 className="text-lg font-semibold uppercase tracking-wider text-gray-400">
+                  Workout Streak
+                </h3>
+                <Flame size={25} className="text-orange-500" />
+              </div>
+
+              <p className="mt-5 text-4xl font-extrabold text-orange-500 sm:text-5xl">
+                {getStreak()}
+                <span className="ml-2 text-xl font-semibold text-gray-400">
+                  Days
+                </span>
+              </p>
+            </div>
           </div>
-        )}
+        </section>
+
+        {/* Add / Edit Workout */}
+        <section className="mb-12 border border-white/10 bg-[#111111] p-6 sm:p-9">
+          <div className="mb-8 flex items-center gap-3">
+            <div className="h-7 w-1 bg-orange-500" />
+
+            <h2 className="text-2xl font-bold uppercase tracking-wide sm:text-3xl">
+              {editingId ? "Edit Workout" : "Add Workout"}
+            </h2>
+          </div>
+
+          <form
+            onSubmit={handleSubmit}
+            className="grid grid-cols-1 gap-5 md:grid-cols-2"
+          >
+            <input
+              type="text"
+              name="name"
+              placeholder="Workout name"
+              value={form.name}
+              onChange={handleChange}
+              className={inputClass}
+              required
+            />
+
+            <input
+              type="text"
+              name="category"
+              placeholder="Category (Cardio, Strength, etc.)"
+              value={form.category}
+              onChange={handleChange}
+              className={inputClass}
+              required
+            />
+
+            <input
+              type="number"
+              name="duration"
+              placeholder="Duration (minutes)"
+              value={form.duration}
+              onChange={handleChange}
+              className={inputClass}
+              min="1"
+              required
+            />
+
+            <input
+              type="number"
+              name="calories"
+              placeholder="Calories burned"
+              value={form.calories}
+              onChange={handleChange}
+              className={inputClass}
+              min="0"
+              required
+            />
+
+            <input
+              type="date"
+              name="workoutDate"
+              value={form.workoutDate}
+              onChange={handleChange}
+              className={inputClass}
+              required
+            />
+
+            <input
+              type="text"
+              name="notes"
+              placeholder="Notes (optional)"
+              value={form.notes}
+              onChange={handleChange}
+              className={inputClass}
+            />
+
+            <div className="flex flex-wrap gap-4 pt-3 md:col-span-2">
+              <button
+                type="submit"
+                disabled={saving}
+                className="bg-orange-600 px-8 py-4 text-base font-bold uppercase tracking-wider text-white transition hover:bg-orange-500 disabled:opacity-50"
+              >
+                {saving
+                  ? "Saving..."
+                  : editingId
+                    ? "Update Workout"
+                    : "Add Workout"}
+              </button>
+
+              {editingId && (
+                <button
+                  type="button"
+                  onClick={handleCancelEdit}
+                  className="border border-white/20 px-8 py-4 text-base font-bold uppercase tracking-wider text-white transition hover:border-orange-500 hover:text-orange-500"
+                >
+                  Cancel
+                </button>
+              )}
+            </div>
+          </form>
+
+          {message && (
+            <p className="mt-6 border-l-2 border-orange-500 bg-orange-500/10 px-5 py-4 text-base text-orange-400">
+              {message}
+            </p>
+          )}
+        </section>
+
+        {/* Workout History */}
+        <section className="mb-10 border border-white/10 bg-[#111111] p-6 sm:p-9">
+          <div className="mb-8 flex items-center gap-3">
+            <div className="h-7 w-1 bg-orange-500" />
+
+            <h2 className="text-2xl font-bold uppercase tracking-wide sm:text-3xl">
+              Workout History
+            </h2>
+          </div>
+
+          {workouts.length === 0 ? (
+            <p className="py-8 text-lg text-gray-400">
+              No workouts recorded yet.
+            </p>
+          ) : (
+            <div className="space-y-5">
+              {workouts.map((workout) => (
+                <div
+                  key={workout.id}
+                  className="flex flex-col justify-between gap-6 border border-white/10 bg-[#090909] p-6 transition hover:border-orange-500/40 md:flex-row md:items-center"
+                >
+                  <div className="min-w-0">
+                    <h3 className="text-xl font-bold text-white sm:text-2xl">
+                      {workout.name}
+                    </h3>
+
+                    <p className="mt-3 text-base font-medium text-gray-400 sm:text-lg">
+                      {workout.category} <span className="text-orange-500">•</span>{" "}
+                      {workout.duration} minutes
+                    </p>
+
+                    <div className="mt-4 flex flex-wrap gap-x-6 gap-y-3 text-base text-gray-400">
+                      <span className="flex items-center gap-2">
+                        <Zap size={18} className="text-orange-500" />
+                        {workout.calories} calories
+                      </span>
+
+                      <span className="flex items-center gap-2">
+                        <CalendarDays size={18} className="text-orange-500" />
+                        {new Date(workout.workoutDate).toLocaleDateString()}
+                      </span>
+                    </div>
+
+                    {workout.notes && (
+                      <p className="mt-4 text-base leading-7 text-gray-500">
+                        {workout.notes}
+                      </p>
+                    )}
+                  </div>
+
+                  <div className="flex shrink-0 gap-3">
+                    <button
+                      onClick={() => handleEdit(workout)}
+                      className="flex items-center gap-2 border border-orange-500/50 px-5 py-3 text-sm font-bold uppercase tracking-wider text-orange-500 transition hover:bg-orange-500 hover:text-white"
+                    >
+                      <Pencil size={16} />
+                      Edit
+                    </button>
+
+                    <button
+                      onClick={() => handleDelete(workout.id)}
+                      className="flex items-center gap-2 border border-white/20 px-5 py-3 text-sm font-bold uppercase tracking-wider text-gray-300 transition hover:border-orange-500 hover:bg-orange-500 hover:text-white"
+                    >
+                      <Trash2 size={16} />
+                      Delete
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
       </div>
-    </div>
+    </main>
   );
 }
 

@@ -2,6 +2,19 @@
 import { useState, useEffect, useCallback, type FormEvent, type ChangeEvent } from "react";
 import axios from "axios";
 import FoodRecognition from "../components/FoodRecognition";
+import {
+  Flame,
+  Beef,
+  Wheat,
+  Droplet,
+  Plus,
+  Trash2,
+  Pencil,
+  Utensils,
+  CalendarDays,
+  Save,
+  X,
+} from "lucide-react";
 
 const API_URL = "http://localhost:5000/api/nutrition";
 
@@ -315,250 +328,387 @@ function Nutrition() {
     {
       title: "Calories",
       value: `${Number(nutrition.calories).toFixed(1)} kcal`,
+      icon: Flame,
     },
     {
       title: "Protein",
       value: `${Number(nutrition.protein).toFixed(1)} g`,
+      icon: Beef,
     },
     {
       title: "Carbs",
       value: `${Number(nutrition.carbohydrates).toFixed(1)} g`,
+      icon: Wheat,
     },
     {
       title: "Fats",
       value: `${Number(nutrition.fats).toFixed(1)} g`,
+      icon: Droplet,
     },
   ];
 
+  const inputClass =
+    "w-full rounded-lg border border-white/15 bg-[#181818] px-4 py-3.5 text-base text-white outline-none transition placeholder:text-gray-500 focus:border-orange-500";
+
   return (
-    <div className="min-h-screen bg-gray-50 p-8">
-      <h1 className="text-3xl font-bold text-gray-900 mb-2">
-        Nutrition Tracking
-      </h1>
+    <main className="min-h-screen w-full bg-[#080808] px-5 py-12 text-white sm:px-8 lg:px-12">
+      <div className="mx-auto w-full max-w-[1600px]">
 
-      <p className="text-gray-600 mb-8">
-        Monitor your daily calories and nutritional intake.
-      </p>
+        {/* Page Heading */}
+        <div className="mb-12">
+          <p className="mb-3 text-sm font-bold uppercase tracking-[0.3em] text-orange-500">
+            Fuel your progress
+          </p>
 
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-        {summaryCards.map((card) => (
-          <div
-            key={card.title}
-            className="bg-white p-6 rounded-xl shadow-sm"
-          >
-            <h2 className="text-lg font-semibold text-gray-700">
-              {card.title}
+          <h1 className="text-4xl font-extrabold uppercase tracking-tight sm:text-5xl">
+            Nutrition <span className="text-orange-500">Tracking.</span>
+          </h1>
+
+          <p className="mt-4 text-lg text-gray-400">
+            Monitor your daily calories and nutritional intake.
+          </p>
+        </div>
+
+        {/* Daily Nutrition Summary */}
+        <section className="mb-12">
+          <div className="mb-6 flex items-center gap-3">
+            <div className="h-7 w-1 bg-orange-500" />
+            <h2 className="text-2xl font-bold uppercase tracking-wide sm:text-3xl">
+              Today's Nutrition
             </h2>
-
-            <p className="text-3xl font-bold text-green-700 mt-3">
-              {loading ? "..." : card.value}
-            </p>
           </div>
-        ))}
-      </div>
 
-      <div className="bg-white p-6 rounded-xl shadow-sm mt-8">
-        <h2 className="text-xl font-bold mb-5">Add Meal Manually</h2>
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
+            {summaryCards.map((card) => {
+              const Icon = card.icon;
 
-        <form onSubmit={handleManualMealSubmit}>
-          <label className="block font-medium mb-2">Meal Type</label>
+              return (
+                <div
+                  key={card.title}
+                  className="border border-white/10 bg-[#111111] p-6 transition hover:border-orange-500/50 sm:p-7"
+                >
+                  <div className="flex items-center justify-between">
+                    <h3 className="text-base font-semibold uppercase tracking-wider text-gray-400">
+                      {card.title}
+                    </h3>
 
-          <select
-            value={mealType}
-            onChange={(e: ChangeEvent<HTMLSelectElement>) =>
-              setMealType(e.target.value as MealType)
-            }
-            className="w-full border rounded-lg p-3 mb-6"
-          >
-            <option value="breakfast">Breakfast</option>
-            <option value="lunch">Lunch</option>
-            <option value="dinner">Dinner</option>
-            <option value="snacks">Snacks</option>
-          </select>
+                    <Icon size={25} className="text-orange-500" />
+                  </div>
 
-          {foodItems.map((item, index) => (
-            <div
-              key={index}
-              className="border rounded-lg p-4 mb-5"
-            >
-              <div className="flex justify-between items-center mb-4">
-                <h3 className="font-semibold">Food Item {index + 1}</h3>
-
-                {foodItems.length > 1 && (
-                  <button
-                    type="button"
-                    onClick={() => removeFoodField(index)}
-                    className="text-red-600"
-                  >
-                    Remove
-                  </button>
-                )}
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {editableFields.map((field) => (
-                  <input
-                    key={field.name}
-                    required
-                    type={field.type}
-                    min={field.type === "number" ? "0" : undefined}
-                    step={field.type === "number" ? "any" : undefined}
-                    placeholder={field.label}
-                    value={item[field.name]}
-                    onChange={(e: ChangeEvent<HTMLInputElement>) =>
-                      handleFoodChange(index, field.name, e.target.value)
-                    }
-                    className="border rounded-lg p-3"
-                  />
-                ))}
-              </div>
-            </div>
-          ))}
-
-          <button
-            type="button"
-            onClick={addFoodField}
-            className="bg-blue-600 text-white px-4 py-2 rounded-lg mr-3 mb-4"
-          >
-            + Add Another Food
-          </button>
-
-          <div>
-            <button
-              type="submit"
-              disabled={saving}
-              className="bg-green-700 text-white px-6 py-3 rounded-lg disabled:opacity-50"
-            >
-              {saving ? "Saving..." : "Save Meal"}
-            </button>
-          </div>
-        </form>
-      </div>
-
-      <div className="mt-8">
-        <FoodRecognition onMealSaved={fetchNutritionData} />
-      </div>
-
-      <div className="bg-white p-6 rounded-xl shadow-sm mt-8">
-        <h2 className="text-xl font-bold text-gray-900 mb-4">
-          Meal History
-        </h2>
-
-        {message && (
-          <p className="text-green-700 mb-4">{message}</p>
-        )}
-
-        {error && <p className="text-red-600 mb-4">{error}</p>}
-
-        {loading ? (
-          <p className="text-gray-500">Loading meals...</p>
-        ) : meals.length === 0 ? (
-          <p className="text-gray-500">No meals recorded yet.</p>
-        ) : (
-          <div className="space-y-5">
-            {meals.map((meal) => (
-              <div
-                key={meal.id}
-                className="border border-gray-200 rounded-lg p-4"
-              >
-                <div className="flex justify-between items-center mb-3 flex-wrap gap-2">
-                  <h3 className="text-lg font-semibold capitalize">
-                    {meal.mealType}
-                  </h3>
-
-                  <p className="text-sm text-gray-500">
-                    {new Date(meal.mealDate).toLocaleString()}
+                  <p className="mt-5 text-3xl font-extrabold text-orange-500 sm:text-4xl">
+                    {loading ? "..." : card.value}
                   </p>
                 </div>
+              );
+            })}
+          </div>
+        </section>
 
-                {meal.items.map((item) => (
-                  <div
-                    key={item.id}
-                    className="border-t border-gray-100 py-3"
-                  >
-                    {editingItemId === item.id ? (
-                      <div className="space-y-3">
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                          {editableFields.map((field) => (
-                            <input
-                              key={field.name}
-                              type={field.type}
-                              min={field.type === "number" ? "0" : undefined}
-                              step={field.type === "number" ? "any" : undefined}
-                              placeholder={field.label}
-                              value={editForm[field.name]}
-                              onChange={(e: ChangeEvent<HTMLInputElement>) =>
-                                handleEditChange(field.name, e.target.value)
-                              }
-                              className="border rounded-lg p-3 w-full"
-                            />
-                          ))}
-                        </div>
+        {/* Manual Meal Form */}
+        <section className="mb-12 border border-white/10 bg-[#111111] p-6 sm:p-9">
+          <div className="mb-8 flex items-center gap-3">
+            <div className="h-7 w-1 bg-orange-500" />
 
-                        <div className="flex gap-3">
-                          <button
-                            type="button"
-                            onClick={() => handleUpdateFood(item.id)}
-                            disabled={updating}
-                            className="bg-green-700 text-white px-4 py-2 rounded-lg disabled:opacity-50"
-                          >
-                            {updating ? "Saving..." : "Save Changes"}
-                          </button>
+            <div>
+              <h2 className="text-2xl font-bold uppercase tracking-wide sm:text-3xl">
+                Add Meal Manually
+              </h2>
+              <p className="mt-2 text-base text-gray-400">
+                Enter your food details and nutritional values.
+              </p>
+            </div>
+          </div>
 
-                          <button
-                            type="button"
-                            onClick={handleCancelEdit}
-                            disabled={updating}
-                            className="bg-gray-200 text-gray-800 px-4 py-2 rounded-lg"
-                          >
-                            Cancel
-                          </button>
-                        </div>
-                      </div>
-                    ) : (
-                      <>
-                        <h4 className="font-medium text-gray-800">
-                          {item.foodName}
-                        </h4>
+          <form onSubmit={handleManualMealSubmit}>
+            <label className="mb-2 block text-base font-semibold text-gray-300">
+              Meal Type
+            </label>
 
-                        <p className="text-sm text-gray-500 mt-1">
-                          Quantity: {item.quantityGrams} g
-                        </p>
+            <select
+              value={mealType}
+              onChange={(e: ChangeEvent<HTMLSelectElement>) =>
+                setMealType(e.target.value as MealType)
+              }
+              className={`${inputClass} mb-7`}
+            >
+              <option value="breakfast">Breakfast</option>
+              <option value="lunch">Lunch</option>
+              <option value="dinner">Dinner</option>
+              <option value="snacks">Snacks</option>
+            </select>
 
-                        <div className="grid grid-cols-2 md:grid-cols-4 gap-2 mt-3 text-sm">
-                          <p>Calories: {Number(item.calories).toFixed(1)} kcal</p>
-                          <p>Protein: {Number(item.protein).toFixed(1)} g</p>
-                          <p>Carbs: {Number(item.carbohydrates).toFixed(1)} g</p>
-                          <p>Fats: {Number(item.fats).toFixed(1)} g</p>
-                        </div>
+            {foodItems.map((item, index) => (
+              <div
+                key={index}
+                className="mb-5 border border-white/10 bg-[#090909] p-5 sm:p-6"
+              >
+                <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+                  <h3 className="text-lg font-bold uppercase tracking-wide">
+                    <span className="mr-2 text-orange-500">
+                      {String(index + 1).padStart(2, "0")}
+                    </span>
+                    Food Item {index + 1}
+                  </h3>
 
-                        <div className="flex gap-3 mt-3">
-                          <button
-                            type="button"
-                            onClick={() => handleEditClick(item)}
-                            className="text-blue-600 hover:text-blue-800 font-medium"
-                          >
-                            Edit
-                          </button>
+                  {foodItems.length > 1 && (
+                    <button
+                      type="button"
+                      onClick={() => removeFoodField(index)}
+                      className="flex items-center gap-2 text-sm font-semibold text-orange-500 transition hover:text-orange-400"
+                    >
+                      <Trash2 size={16} />
+                      Remove
+                    </button>
+                  )}
+                </div>
 
-                          <button
-                            type="button"
-                            onClick={() => handleDeleteFood(item.id)}
-                            className="text-red-600 hover:text-red-800 font-medium"
-                          >
-                            Delete
-                          </button>
-                        </div>
-                      </>
-                    )}
-                  </div>
-                ))}
+                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                  {editableFields.map((field) => (
+                    <input
+                      key={field.name}
+                      required
+                      type={field.type}
+                      min={field.type === "number" ? "0" : undefined}
+                      step={field.type === "number" ? "any" : undefined}
+                      placeholder={field.label}
+                      value={item[field.name]}
+                      onChange={(e: ChangeEvent<HTMLInputElement>) =>
+                        handleFoodChange(index, field.name, e.target.value)
+                      }
+                      className={inputClass}
+                    />
+                  ))}
+                </div>
               </div>
             ))}
+
+            <button
+              type="button"
+              onClick={addFoodField}
+              className="mb-5 inline-flex items-center gap-2 border border-orange-500/50 px-5 py-3 text-sm font-bold uppercase tracking-wide text-orange-500 transition hover:bg-orange-500 hover:text-white"
+            >
+              <Plus size={18} />
+              Add Another Food
+            </button>
+
+            <div>
+              <button
+                type="submit"
+                disabled={saving}
+                className="inline-flex items-center gap-2 bg-orange-600 px-8 py-3.5 text-base font-bold uppercase tracking-wide text-white transition hover:bg-orange-500 disabled:opacity-50"
+              >
+                <Save size={18} />
+                {saving ? "Saving..." : "Save Meal"}
+              </button>
+            </div>
+          </form>
+        </section>
+
+        {/* AI Food Recognition */}
+        <section className="mb-12">
+          <FoodRecognition onMealSaved={fetchNutritionData} />
+        </section>
+
+        {/* Meal History */}
+        <section className="border border-white/10 bg-[#111111] p-6 sm:p-9">
+          <div className="mb-8 flex items-center gap-3">
+            <div className="h-7 w-1 bg-orange-500" />
+
+            <div>
+              <h2 className="text-2xl font-bold uppercase tracking-wide sm:text-3xl">
+                Meal History
+              </h2>
+              <p className="mt-2 text-base text-gray-400">
+                Review and manage your previously recorded meals.
+              </p>
+            </div>
           </div>
-        )}
+
+          {message && (
+            <p className="mb-5 border-l-2 border-orange-500 bg-orange-500/10 px-5 py-4 text-base text-orange-400">
+              {message}
+            </p>
+          )}
+
+          {error && (
+            <p className="mb-5 border-l-2 border-orange-500 bg-orange-500/10 px-5 py-4 text-base text-orange-400">
+              {error}
+            </p>
+          )}
+
+          {loading ? (
+            <p className="py-8 text-lg text-orange-500">
+              Loading meals...
+            </p>
+          ) : meals.length === 0 ? (
+            <div className="py-12 text-center">
+              <Utensils
+                size={40}
+                className="mx-auto mb-4 text-orange-500"
+              />
+              <p className="text-lg font-semibold text-white">
+                No meals recorded yet.
+              </p>
+              <p className="mt-2 text-base text-gray-400">
+                Add your first meal to start tracking your nutrition.
+              </p>
+            </div>
+          ) : (
+            <div className="space-y-6">
+              {meals.map((meal) => (
+                <div
+                  key={meal.id}
+                  className="border border-white/10 bg-[#090909] p-5 sm:p-6"
+                >
+                  <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-4">
+                    <div className="flex items-center gap-3">
+                      <div className="flex h-10 w-10 items-center justify-center bg-orange-500/10 text-orange-500">
+                        <Utensils size={20} />
+                      </div>
+
+                      <h3 className="text-xl font-bold capitalize text-white sm:text-2xl">
+                        {meal.mealType}
+                      </h3>
+                    </div>
+
+                    <p className="flex items-center gap-2 text-sm text-gray-400 sm:text-base">
+                      <CalendarDays size={17} className="text-orange-500" />
+                      {new Date(meal.mealDate).toLocaleString()}
+                    </p>
+                  </div>
+
+                  <div className="space-y-4">
+                    {meal.items.map((item) => (
+                      <div
+                        key={item.id}
+                        className="border-b border-white/10 py-4 last:border-0"
+                      >
+                        {editingItemId === item.id ? (
+                          <div className="space-y-4">
+                            <h4 className="text-lg font-bold text-orange-500">
+                              Edit Food Item
+                            </h4>
+
+                            <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+                              {editableFields.map((field) => (
+                                <input
+                                  key={field.name}
+                                  type={field.type}
+                                  min={field.type === "number" ? "0" : undefined}
+                                  step={field.type === "number" ? "any" : undefined}
+                                  placeholder={field.label}
+                                  value={editForm[field.name]}
+                                  onChange={(e: ChangeEvent<HTMLInputElement>) =>
+                                    handleEditChange(field.name, e.target.value)
+                                  }
+                                  className={inputClass}
+                                />
+                              ))}
+                            </div>
+
+                            <div className="flex flex-wrap gap-3">
+                              <button
+                                type="button"
+                                onClick={() => handleUpdateFood(item.id)}
+                                disabled={updating}
+                                className="inline-flex items-center gap-2 bg-orange-600 px-5 py-3 text-sm font-bold uppercase tracking-wide text-white transition hover:bg-orange-500 disabled:opacity-50"
+                              >
+                                <Save size={16} />
+                                {updating ? "Saving..." : "Save Changes"}
+                              </button>
+
+                              <button
+                                type="button"
+                                onClick={handleCancelEdit}
+                                disabled={updating}
+                                className="inline-flex items-center gap-2 border border-white/20 px-5 py-3 text-sm font-bold uppercase tracking-wide text-gray-300 transition hover:border-orange-500 hover:text-orange-500"
+                              >
+                                <X size={16} />
+                                Cancel
+                              </button>
+                            </div>
+                          </div>
+                        ) : (
+                          <>
+                            <div className="flex flex-wrap items-center justify-between gap-3">
+                              <h4 className="text-lg font-bold text-white sm:text-xl">
+                                {item.foodName}
+                              </h4>
+
+                              <span className="text-sm font-medium text-orange-500">
+                                {item.quantityGrams} g
+                              </span>
+                            </div>
+
+                            <div className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-4">
+                              <div className="bg-[#171717] p-3">
+                                <p className="text-xs uppercase tracking-wide text-gray-500">
+                                  Calories
+                                </p>
+                                <p className="mt-1 font-bold text-orange-500">
+                                  {Number(item.calories).toFixed(1)} kcal
+                                </p>
+                              </div>
+
+                              <div className="bg-[#171717] p-3">
+                                <p className="text-xs uppercase tracking-wide text-gray-500">
+                                  Protein
+                                </p>
+                                <p className="mt-1 font-bold text-white">
+                                  {Number(item.protein).toFixed(1)} g
+                                </p>
+                              </div>
+
+                              <div className="bg-[#171717] p-3">
+                                <p className="text-xs uppercase tracking-wide text-gray-500">
+                                  Carbs
+                                </p>
+                                <p className="mt-1 font-bold text-white">
+                                  {Number(item.carbohydrates).toFixed(1)} g
+                                </p>
+                              </div>
+
+                              <div className="bg-[#171717] p-3">
+                                <p className="text-xs uppercase tracking-wide text-gray-500">
+                                  Fats
+                                </p>
+                                <p className="mt-1 font-bold text-white">
+                                  {Number(item.fats).toFixed(1)} g
+                                </p>
+                              </div>
+                            </div>
+
+                            <div className="mt-4 flex gap-5">
+                              <button
+                                type="button"
+                                onClick={() => handleEditClick(item)}
+                                className="inline-flex items-center gap-2 text-sm font-bold uppercase tracking-wide text-orange-500 transition hover:text-orange-400"
+                              >
+                                <Pencil size={15} />
+                                Edit
+                              </button>
+
+                              <button
+                                type="button"
+                                onClick={() => handleDeleteFood(item.id)}
+                                className="inline-flex items-center gap-2 text-sm font-bold uppercase tracking-wide text-gray-400 transition hover:text-orange-500"
+                              >
+                                <Trash2 size={15} />
+                                Delete
+                              </button>
+                            </div>
+                          </>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
       </div>
-    </div>
+    </main>
   );
 }
 

@@ -28,9 +28,17 @@ interface BodyForm {
   thighs: string;
 }
 
+interface ProfileResponse {
+  heightCm?: number | null;
+  latestWeight?: number | null;
+  bmi?: number | null;
+}
+
 function WeightTracking() {
   const [weights, setWeights] = useState<WeightEntry[]>([]);
   const [measurements, setMeasurements] = useState<BodyMeasurement[]>([]);
+  const [profile, setProfile] = useState<ProfileResponse | null>(null);
+
   const [weight, setWeight] = useState("");
   const [weightDate, setWeightDate] = useState(
     new Date().toISOString().split("T")[0]
@@ -53,9 +61,12 @@ function WeightTracking() {
 
   const fetchData = async (): Promise<void> => {
     try {
-      const [weightRes, measurementRes] = await Promise.all([
+      const [weightRes, measurementRes, profileRes] = await Promise.all([
         axios.get(`${API}/weight`, { withCredentials: true }),
         axios.get(`${API}/measurements`, { withCredentials: true }),
+        axios.get<ProfileResponse>(`${API}/profile`, {
+          withCredentials: true,
+        }),
       ]);
 
       setWeights(
@@ -66,6 +77,7 @@ function WeightTracking() {
       );
 
       setMeasurements(measurementRes.data.measurements || []);
+      setProfile(profileRes.data);
     } catch (error: unknown) {
       setMessage(
         axios.isAxiosError<{ message?: string }>(error)
@@ -171,48 +183,72 @@ function WeightTracking() {
   const currentWeight = weights[0]?.weight;
 
   return (
-    <div className="min-h-screen bg-gray-50 p-8">
-      <h1 className="text-3xl font-bold text-gray-900 mb-2">
-        Weight & Body Tracking
-      </h1>
+    <div className="min-h-screen w-full bg-[#f5f5f5] px-4 py-6 text-black sm:px-6 lg:px-8">
+      <div className="mb-6">
+        <p className="mb-1 text-xs font-bold uppercase tracking-[0.18em] text-orange-600">
+          Fitness Progress
+        </p>
 
-      <p className="text-gray-600 mb-8">
-        Monitor your weight and track your body measurements.
-      </p>
+        <h1 className="text-2xl font-extrabold uppercase tracking-tight sm:text-3xl">
+          Weight & Body Tracking
+        </h1>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <div className="bg-white p-6 rounded-xl shadow-sm">
-          <h2 className="text-lg font-semibold text-gray-700">
+        <p className="mt-2 text-sm text-gray-600 sm:text-base">
+          Monitor your weight and track your body measurements.
+        </p>
+      </div>
+
+      {/* Summary Cards */}
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
+        <div className="rounded-lg border border-gray-200 bg-white p-5 shadow-sm">
+          <h2 className="text-sm font-semibold uppercase tracking-wide text-gray-600">
             Current Weight
           </h2>
-          <p className="text-3xl font-bold text-green-700 mt-3">
+
+          <p className="mt-3 text-2xl font-extrabold text-orange-600">
             {currentWeight != null ? `${currentWeight} kg` : "-- kg"}
           </p>
         </div>
 
-        <div className="bg-white p-6 rounded-xl shadow-sm">
-          <h2 className="text-lg font-semibold text-gray-700">BMI</h2>
-          <p className="text-3xl font-bold text-green-700 mt-3">--</p>
-          <p className="text-sm text-gray-500 mt-2">
-            Height is required to calculate BMI.
+        <div className="rounded-lg border border-gray-200 bg-white p-5 shadow-sm">
+          <h2 className="text-sm font-semibold uppercase tracking-wide text-gray-600">
+            BMI
+          </h2>
+
+          <p className="mt-3 text-2xl font-extrabold text-orange-600">
+            {profile?.bmi != null ? profile.bmi : "--"}
+          </p>
+
+          <p className="mt-2 text-sm text-gray-500">
+            {profile?.bmi != null
+              ? "Based on your height and latest weight."
+              : "Height is required to calculate BMI."}
           </p>
         </div>
 
-        <div className="bg-white p-6 rounded-xl shadow-sm">
-          <h2 className="text-lg font-semibold text-gray-700">
+        <div className="rounded-lg border border-gray-200 bg-white p-5 shadow-sm">
+          <h2 className="text-sm font-semibold uppercase tracking-wide text-gray-600">
             Body Measurements
           </h2>
-          <p className="text-3xl font-bold text-green-700 mt-3">
+
+          <p className="mt-3 text-2xl font-extrabold text-orange-600">
             {measurements.length}
           </p>
         </div>
       </div>
 
-      <div className="bg-white p-6 rounded-xl shadow-sm mt-8">
-        <h2 className="text-xl font-bold mb-4">Add Weight</h2>
+      {/* Add Weight */}
+      <div className="mt-6 rounded-lg border border-gray-200 bg-white p-5 shadow-sm sm:p-6">
+        <p className="mb-1 text-xs font-bold uppercase tracking-[0.18em] text-orange-600">
+          Track Your Progress
+        </p>
+
+        <h2 className="mb-5 text-xl font-extrabold uppercase tracking-wide">
+          Add Weight
+        </h2>
 
         <form onSubmit={handleWeightSubmit}>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <input
               type="number"
               step="0.1"
@@ -221,7 +257,7 @@ function WeightTracking() {
               placeholder="Weight (kg)"
               value={weight}
               onChange={(e) => setWeight(e.target.value)}
-              className="border rounded-lg p-3"
+              className="w-full rounded-md border border-gray-300 p-3 text-sm outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20"
             />
 
             <input
@@ -229,27 +265,32 @@ function WeightTracking() {
               required
               value={weightDate}
               onChange={(e) => setWeightDate(e.target.value)}
-              className="border rounded-lg p-3"
+              className="w-full rounded-md border border-gray-300 p-3 text-sm outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20"
             />
           </div>
 
           <button
             type="submit"
             disabled={loading}
-            className="bg-green-700 text-white px-6 py-3 rounded-lg mt-4 disabled:opacity-50"
+            className="mt-4 rounded-md bg-orange-600 px-6 py-3 text-sm font-bold uppercase tracking-wide text-white transition hover:bg-orange-700 disabled:opacity-50"
           >
             {loading ? "Saving..." : "Add Weight"}
           </button>
         </form>
       </div>
 
-      <div className="bg-white p-6 rounded-xl shadow-sm mt-8">
-        <h2 className="text-xl font-bold mb-4">
+      {/* Add Body Measurements */}
+      <div className="mt-6 rounded-lg border border-gray-200 bg-white p-5 shadow-sm sm:p-6">
+        <p className="mb-1 text-xs font-bold uppercase tracking-[0.18em] text-orange-600">
+          Body Progress
+        </p>
+
+        <h2 className="mb-5 text-xl font-extrabold uppercase tracking-wide">
           Add Body Measurements (cm)
         </h2>
 
         <form onSubmit={handleMeasurementSubmit}>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             {(Object.keys(body) as Array<keyof BodyForm>).map((field) => (
               <input
                 key={field}
@@ -259,7 +300,7 @@ function WeightTracking() {
                 placeholder={`${field.charAt(0).toUpperCase()}${field.slice(1)} (cm)`}
                 value={body[field]}
                 onChange={(e) => handleBodyChange(field, e)}
-                className="border rounded-lg p-3"
+                className="w-full rounded-md border border-gray-300 p-3 text-sm outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20"
               />
             ))}
 
@@ -268,14 +309,14 @@ function WeightTracking() {
               required
               value={measurementDate}
               onChange={(e) => setMeasurementDate(e.target.value)}
-              className="border rounded-lg p-3"
+              className="w-full rounded-md border border-gray-300 p-3 text-sm outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20"
             />
           </div>
 
           <button
             type="submit"
             disabled={loading}
-            className="bg-green-700 text-white px-6 py-3 rounded-lg mt-4 disabled:opacity-50"
+            className="mt-4 rounded-md bg-orange-600 px-6 py-3 text-sm font-bold uppercase tracking-wide text-white transition hover:bg-orange-700 disabled:opacity-50"
           >
             {loading ? "Saving..." : "Save Measurements"}
           </button>
@@ -283,48 +324,72 @@ function WeightTracking() {
       </div>
 
       {message && (
-        <p className="mt-4 text-sm text-gray-700">{message}</p>
+        <p className="mt-4 rounded-md border border-orange-200 bg-orange-50 p-3 text-sm text-gray-800">
+          {message}
+        </p>
       )}
 
-      <div className="bg-white p-6 rounded-xl shadow-sm mt-8">
-        <h2 className="text-xl font-bold mb-4">Weight History</h2>
+      {/* Weight History */}
+      <div className="mt-6 rounded-lg border border-gray-200 bg-white p-5 shadow-sm sm:p-6">
+        <p className="mb-1 text-xs font-bold uppercase tracking-[0.18em] text-orange-600">
+          Your Records
+        </p>
+
+        <h2 className="mb-5 text-xl font-extrabold uppercase tracking-wide">
+          Weight History
+        </h2>
 
         {weights.length === 0 ? (
-          <p className="text-gray-500">No weight records available yet.</p>
+          <p className="text-sm text-gray-500">
+            No weight records available yet.
+          </p>
         ) : (
           weights.map((entry) => (
             <div
               key={entry.id}
-              className="border rounded-lg p-4 mb-3 flex justify-between"
+              className="mb-3 flex justify-between rounded-md border border-gray-200 p-4 text-sm"
             >
-              <span>{new Date(entry.entryDate).toLocaleDateString()}</span>
-              <strong>{entry.weight} kg</strong>
+              <span className="text-gray-600">
+                {new Date(entry.entryDate).toLocaleDateString()}
+              </span>
+
+              <strong className="text-orange-600">
+                {entry.weight} kg
+              </strong>
             </div>
           ))
         )}
       </div>
 
-      <div className="bg-white p-6 rounded-xl shadow-sm mt-8">
-        <h2 className="text-xl font-bold mb-4">
+      {/* Body Measurement History */}
+      <div className="mt-6 rounded-lg border border-gray-200 bg-white p-5 shadow-sm sm:p-6">
+        <h2 className="mb-5 text-xl font-extrabold uppercase tracking-wide">
           Body Measurement History
         </h2>
 
         {measurements.length === 0 ? (
-          <p className="text-gray-500">
+          <p className="text-sm text-gray-500">
             No body measurements available yet.
           </p>
         ) : (
           measurements.map((entry) => (
-            <div key={entry.id} className="border rounded-lg p-4 mb-3">
-              <p className="font-semibold mb-2">
+            <div
+              key={entry.id}
+              className="mb-3 rounded-md border border-gray-200 p-4"
+            >
+              <p className="mb-3 text-sm font-bold text-black">
                 {new Date(entry.entryDate).toLocaleDateString()}
               </p>
-              <div className="grid grid-cols-2 md:grid-cols-5 gap-3 text-sm">
+
+              <div className="grid grid-cols-2 gap-3 text-sm text-gray-700 md:grid-cols-5">
                 {(["chest", "waist", "hips", "arms", "thighs"] as const).map(
                   (field) =>
                     entry[field] != null ? (
                       <p key={field}>
-                        {field}: {entry[field]} cm
+                        <span className="font-semibold capitalize">
+                          {field}:
+                        </span>{" "}
+                        {entry[field]} cm
                       </p>
                     ) : null
                 )}

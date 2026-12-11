@@ -1,21 +1,52 @@
 
+import { Link } from "react-router-dom";
+
 function Footer() {
   return (
-    <footer className="bg-gray-900 text-white py-8">
-      <div className="max-w-7xl mx-auto px-6 text-center">
+    <footer className="relative overflow-hidden border-t border-white/10 bg-[#09090d] text-gray-400">
+      <div className="absolute -bottom-32 left-1/4 h-64 w-64 rounded-full bg-orange-500/10 blur-[100px]" />
+      <div className="absolute -bottom-32 right-1/4 h-64 w-64 rounded-full bg-orange-600/10 blur-[100px]" />
 
-        <h2 className="text-2xl font-bold text-green-400 mb-3">
-          Satveda
-        </h2>
+      <div className="relative mx-auto max-w-7xl px-6 py-14">
+        <div className="flex flex-col gap-10 sm:flex-row sm:items-center sm:justify-between">
+          <Link to="/" className="flex w-fit items-center">
+            <img
+              src="/images/satveda-logo.png"
+              alt="Satveda"
+              className="h-14 w-auto object-contain mix-blend-screen"
+            />
+          </Link>
 
-        <p className="text-gray-400 mb-4">
-          Your journey towards a healthier lifestyle starts here.
-        </p>
+          <nav className="flex flex-wrap items-center gap-x-8 gap-y-5 text-base font-medium sm:text-lg">
+            <Link to="/#features" className="transition hover:text-orange-500">
+              Features
+            </Link>
 
-        <p className="text-sm text-gray-500">
+            <Link to="/premium" className="transition hover:text-orange-500">
+              Pricing
+            </Link>
+
+            <Link to="/contact" className="transition hover:text-orange-500">
+              Contact
+            </Link>
+
+            <Link to="/login" className="transition hover:text-orange-500">
+              Log in
+            </Link>
+
+            <Link to="/signup" className="transition hover:text-orange-500">
+              Sign up
+            </Link>
+
+            <Link to="/privacy" className="transition hover:text-orange-500">
+              Privacy Policy
+            </Link>
+          </nav>
+        </div>
+
+        <div className="mt-12 border-t border-white/10 pt-7 text-center text-sm text-gray-500 sm:text-base">
           © {new Date().getFullYear()} Satveda. All rights reserved.
-        </p>
-
+        </div>
       </div>
     </footer>
   );

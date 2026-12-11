@@ -1,6 +1,6 @@
-
 import { useState, type ChangeEvent } from "react";
 import axios from "axios";
+import { Camera, Upload, Sparkles, Utensils, CheckCircle2 } from "lucide-react";
 
 const API = "http://localhost:5000";
 
@@ -144,111 +144,199 @@ function FoodRecognition({ onMealSaved }: FoodRecognitionProps) {
     }
   };
 
-  return (
-    <div className="max-w-2xl mx-auto p-6 bg-white rounded-xl shadow">
-      <h2 className="text-2xl font-bold mb-4">
-        AI Food Recognition
-      </h2>
+  const inputClass =
+    "w-full rounded-lg border border-white/15 bg-[#171717] px-4 py-3 text-base text-white outline-none transition focus:border-orange-500";
 
-      <input
-        type="file"
-        accept="image/*"
-        onChange={handleImageChange}
-        className="mb-4"
-      />
+  return (
+    <div className="mx-auto w-full max-w-4xl rounded-2xl border border-white/10 bg-[#111111] p-6 text-white shadow-xl sm:p-8">
+
+      <div className="mb-7 flex items-center gap-3">
+        <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-orange-500/10 text-orange-500">
+          <Sparkles size={25} />
+        </div>
+
+        <div>
+          <h2 className="text-2xl font-bold uppercase tracking-wide sm:text-3xl">
+            AI Food Recognition
+          </h2>
+          <p className="mt-1 text-sm text-gray-400 sm:text-base">
+            Upload your meal photo and discover its nutritional value.
+          </p>
+        </div>
+      </div>
+
+      <div className="rounded-xl border border-dashed border-white/20 bg-[#181818] p-6 text-center sm:p-8">
+        <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-orange-500/10 text-orange-500">
+          <Camera size={28} />
+        </div>
+
+        <h3 className="text-lg font-semibold">
+          Upload your food image
+        </h3>
+
+        <p className="mt-2 text-sm text-gray-400">
+          Select a clear photo of your meal for AI recognition.
+        </p>
+
+        <label className="mt-5 inline-flex cursor-pointer items-center gap-2 rounded-lg bg-orange-600 px-6 py-3 text-sm font-bold uppercase tracking-wide text-white transition hover:bg-orange-500">
+          <Upload size={18} />
+          Choose Image
+          <input
+            type="file"
+            accept="image/*"
+            onChange={handleImageChange}
+            className="hidden"
+          />
+        </label>
+
+        {image && (
+          <p className="mt-3 text-sm text-orange-400">
+            {image.name}
+          </p>
+        )}
+      </div>
 
       {preview && (
-        <img
-          src={preview}
-          alt="Selected food"
-          className="w-full max-h-64 object-contain rounded-lg mb-4"
-        />
+        <div className="mt-6">
+          <h3 className="mb-3 text-lg font-semibold">Selected Image</h3>
+          <div className="rounded-xl border border-white/10 bg-[#181818] p-3">
+            <img
+              src={preview}
+              alt="Selected food"
+              className="mx-auto max-h-80 w-full rounded-lg object-contain"
+            />
+          </div>
+        </div>
       )}
 
       <button
         type="button"
         onClick={recognizeFood}
         disabled={loading || !image}
-        className="bg-blue-600 text-white px-5 py-2 rounded-lg disabled:opacity-50"
+        className="mt-6 flex w-full items-center justify-center gap-2 rounded-lg bg-orange-600 px-5 py-3.5 text-base font-bold uppercase tracking-wide text-white transition hover:bg-orange-500 disabled:cursor-not-allowed disabled:opacity-40"
       >
+        <Sparkles size={19} />
         {loading ? "Processing..." : "Recognize Food"}
       </button>
 
       {food && (
-        <div className="mt-6 space-y-4">
-          <h3 className="text-lg font-semibold">
-            Identified Meal: {food.name}
-          </h3>
+        <div className="mt-8 space-y-6 border-t border-white/10 pt-7">
 
           <div>
-            <label className="block mb-1">
-              Quantity (grams)
-            </label>
-
-            <input
-              type="number"
-              min="1"
-              value={grams}
-              onChange={(e: ChangeEvent<HTMLInputElement>) =>
-                setGrams(e.target.value)
-              }
-              className="border rounded-lg p-2 w-full"
-            />
+            <p className="mb-2 text-sm font-semibold uppercase tracking-wider text-orange-500">
+              Identified Meal
+            </p>
+            <h3 className="text-2xl font-bold">{food.name}</h3>
           </div>
 
-          <div>
-            <label className="block mb-1">
-              Meal Type
-            </label>
-
-            <select
-              value={mealType}
-              onChange={(e: ChangeEvent<HTMLSelectElement>) =>
-                setMealType(e.target.value as MealType)
-              }
-              className="border rounded-lg p-2 w-full"
-            >
-              <option value="breakfast">Breakfast</option>
-              <option value="lunch">Lunch</option>
-              <option value="dinner">Dinner</option>
-              <option value="snacks">Snacks</option>
-            </select>
-          </div>
-
-          <h3 className="font-semibold">
-            Choose USDA Nutrition Match
-          </h3>
-
-          {food.usdaCandidates.map((candidate) => (
-            <label
-              key={candidate.fdcId}
-              className={`block border rounded-lg p-3 cursor-pointer ${
-                selectedFood?.fdcId === candidate.fdcId
-                  ? "border-blue-600 bg-blue-50"
-                  : "border-gray-200"
-              }`}
-            >
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+            <div>
+              <label className="mb-2 block text-sm font-semibold text-gray-300">
+                Quantity (grams)
+              </label>
               <input
-                type="radio"
-                name="usdaFood"
-                checked={selectedFood?.fdcId === candidate.fdcId}
-                onChange={() => setSelectedFood(candidate)}
-                className="mr-2"
+                type="number"
+                min="1"
+                value={grams}
+                onChange={(e: ChangeEvent<HTMLInputElement>) =>
+                  setGrams(e.target.value)
+                }
+                className={inputClass}
               />
+            </div>
 
-              <strong>{candidate.foodName}</strong>
+            <div>
+              <label className="mb-2 block text-sm font-semibold text-gray-300">
+                Meal Type
+              </label>
+              <select
+                value={mealType}
+                onChange={(e: ChangeEvent<HTMLSelectElement>) =>
+                  setMealType(e.target.value as MealType)
+                }
+                className={inputClass}
+              >
+                <option value="breakfast">Breakfast</option>
+                <option value="lunch">Lunch</option>
+                <option value="dinner">Dinner</option>
+                <option value="snacks">Snacks</option>
+              </select>
+            </div>
+          </div>
 
-              <p className="text-sm text-gray-600 mt-1">
-                Calories: {candidate.nutrition.calories ?? "Unavailable"} kcal
-                <br />
-                Protein: {candidate.nutrition.protein ?? "Unavailable"} g
-                <br />
-                Carbs: {candidate.nutrition.carbohydrates ?? "Unavailable"} g
-                <br />
-                Fats: {candidate.nutrition.fats ?? "Unavailable"} g
-              </p>
-            </label>
-          ))}
+          <div>
+            <div className="mb-4 flex items-center gap-2">
+              <Utensils size={20} className="text-orange-500" />
+              <h3 className="text-lg font-bold uppercase tracking-wide">
+                Choose USDA Nutrition Match
+              </h3>
+            </div>
+
+            <div className="space-y-3">
+              {food.usdaCandidates.map((candidate) => (
+                <label
+                  key={candidate.fdcId}
+                  className={`block cursor-pointer rounded-xl border p-4 transition ${
+                    selectedFood?.fdcId === candidate.fdcId
+                      ? "border-orange-500 bg-orange-500/10"
+                      : "border-white/10 bg-[#181818] hover:border-white/30"
+                  }`}
+                >
+                  <div className="flex items-start gap-3">
+                    <input
+                      type="radio"
+                      name="usdaFood"
+                      checked={selectedFood?.fdcId === candidate.fdcId}
+                      onChange={() => setSelectedFood(candidate)}
+                      className="mt-1 h-4 w-4 accent-orange-500"
+                    />
+
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-start justify-between gap-3">
+                        <strong className="text-base text-white">
+                          {candidate.foodName}
+                        </strong>
+
+                        {selectedFood?.fdcId === candidate.fdcId && (
+                          <CheckCircle2
+                            size={20}
+                            className="shrink-0 text-orange-500"
+                          />
+                        )}
+                      </div>
+
+                      <div className="mt-3 grid grid-cols-2 gap-3 text-sm text-gray-400 sm:grid-cols-4">
+                        <p>
+                          Calories
+                          <span className="mt-1 block font-semibold text-white">
+                            {candidate.nutrition.calories ?? "Unavailable"} kcal
+                          </span>
+                        </p>
+                        <p>
+                          Protein
+                          <span className="mt-1 block font-semibold text-white">
+                            {candidate.nutrition.protein ?? "Unavailable"} g
+                          </span>
+                        </p>
+                        <p>
+                          Carbs
+                          <span className="mt-1 block font-semibold text-white">
+                            {candidate.nutrition.carbohydrates ?? "Unavailable"} g
+                          </span>
+                        </p>
+                        <p>
+                          Fats
+                          <span className="mt-1 block font-semibold text-white">
+                            {candidate.nutrition.fats ?? "Unavailable"} g
+                          </span>
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                </label>
+              ))}
+            </div>
+          </div>
 
           <button
             type="button"
@@ -260,15 +348,16 @@ function FoodRecognition({ onMealSaved }: FoodRecognitionProps) {
               !Number.isFinite(Number(grams)) ||
               Number(grams) <= 0
             }
-            className="bg-green-600 text-white px-5 py-2 rounded-lg disabled:opacity-50"
+            className="flex w-full items-center justify-center gap-2 rounded-lg bg-orange-600 px-5 py-3.5 text-base font-bold uppercase tracking-wide text-white transition hover:bg-orange-500 disabled:cursor-not-allowed disabled:opacity-40"
           >
+            <CheckCircle2 size={19} />
             {loading ? "Saving..." : "Confirm & Save Meal"}
           </button>
         </div>
       )}
 
       {message && (
-        <p className="mt-4 text-sm font-medium">
+        <p className="mt-5 rounded-lg border border-orange-500/20 bg-orange-500/10 p-4 text-sm font-medium text-orange-300">
           {message}
         </p>
       )}

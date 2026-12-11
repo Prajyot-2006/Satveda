@@ -62,19 +62,33 @@ function Signup() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 flex items-center justify-center p-6">
-      <div className="bg-white w-full max-w-md p-8 rounded-xl shadow-sm">
-        <h1 className="text-3xl font-bold text-green-700 text-center mb-2">
-          Satveda
-        </h1>
+    <div className="min-h-[calc(100vh-80px)] bg-[#f5f5f5] flex items-center justify-center px-5 py-12">
+      <div className="w-full max-w-xl rounded-xl border border-gray-200 bg-white px-7 py-10 shadow-sm sm:px-12 sm:py-12">
 
-        <h2 className="text-xl font-semibold text-gray-900 text-center mb-6">
-          Create Your Account
-        </h2>
+        {/* Heading */}
+        <div className="mb-9 text-center">
+          <p className="mb-3 text-sm font-bold uppercase tracking-[0.25em] text-orange-600">
+            Get Started
+          </p>
 
-        <form onSubmit={handleSignup} className="space-y-5">
+          <h1 className="text-4xl font-extrabold uppercase tracking-tight text-black sm:text-5xl">
+            Satveda
+          </h1>
+
+          <h2 className="mt-3 text-2xl font-bold uppercase tracking-wide text-gray-900">
+            Create Your Account
+          </h2>
+
+          <p className="mt-3 text-base text-gray-500">
+            Start tracking your fitness and nutrition journey.
+          </p>
+        </div>
+
+        {/* Signup Form */}
+        <form onSubmit={handleSignup} className="space-y-6">
+
           <div>
-            <label className="block text-gray-700 mb-2">
+            <label className="mb-2 block text-base font-semibold text-gray-800">
               Full Name
             </label>
 
@@ -85,13 +99,13 @@ function Signup() {
               onChange={(e: ChangeEvent<HTMLInputElement>) =>
                 setName(e.target.value)
               }
-              className="w-full border border-gray-300 rounded-lg px-4 py-3"
+              className="w-full rounded-lg border border-gray-300 bg-white px-4 py-4 text-base text-gray-900 outline-none transition focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20"
               required
             />
           </div>
 
           <div>
-            <label className="block text-gray-700 mb-2">
+            <label className="mb-2 block text-base font-semibold text-gray-800">
               Email Address
             </label>
 
@@ -102,13 +116,13 @@ function Signup() {
               onChange={(e: ChangeEvent<HTMLInputElement>) =>
                 setEmail(e.target.value)
               }
-              className="w-full border border-gray-300 rounded-lg px-4 py-3"
+              className="w-full rounded-lg border border-gray-300 bg-white px-4 py-4 text-base text-gray-900 outline-none transition focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20"
               required
             />
           </div>
 
           <div>
-            <label className="block text-gray-700 mb-2">
+            <label className="mb-2 block text-base font-semibold text-gray-800">
               Password
             </label>
 
@@ -119,14 +133,14 @@ function Signup() {
               onChange={(e: ChangeEvent<HTMLInputElement>) =>
                 setPassword(e.target.value)
               }
-              className="w-full border border-gray-300 rounded-lg px-4 py-3"
+              className="w-full rounded-lg border border-gray-300 bg-white px-4 py-4 text-base text-gray-900 outline-none transition focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20"
               minLength={8}
               required
             />
           </div>
 
           <div>
-            <label className="block text-gray-700 mb-2">
+            <label className="mb-2 block text-base font-semibold text-gray-800">
               Confirm Password
             </label>
 
@@ -137,7 +151,7 @@ function Signup() {
               onChange={(e: ChangeEvent<HTMLInputElement>) =>
                 setConfirmPassword(e.target.value)
               }
-              className="w-full border border-gray-300 rounded-lg px-4 py-3"
+              className="w-full rounded-lg border border-gray-300 bg-white px-4 py-4 text-base text-gray-900 outline-none transition focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20"
               required
             />
           </div>
@@ -145,21 +159,25 @@ function Signup() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full bg-green-700 text-white py-3 rounded-lg hover:bg-green-800 disabled:opacity-50"
+            className="w-full rounded-lg bg-orange-600 px-6 py-4 text-lg font-bold uppercase tracking-wide text-white transition hover:bg-orange-700 disabled:cursor-not-allowed disabled:opacity-50"
           >
             {loading ? "Creating Account..." : "Sign Up"}
           </button>
         </form>
 
         {message && (
-          <p className="text-center text-sm mt-4 text-red-600">
+          <p className="mt-5 text-center text-base text-red-600">
             {message}
           </p>
         )}
 
-        <p className="text-center text-gray-600 mt-6">
+        {/* Login Link */}
+        <p className="mt-8 border-t border-gray-200 pt-6 text-center text-base text-gray-600">
           Already have an account?{" "}
-          <Link to="/login" className="text-green-700 font-semibold">
+          <Link
+            to="/login"
+            className="font-bold text-orange-600 transition hover:text-orange-700 hover:underline"
+          >
             Login
           </Link>
         </p>

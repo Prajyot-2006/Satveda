@@ -11,6 +11,12 @@ interface DashboardData {
   currentWeight: number | null;
 }
 
+interface ProfileData {
+  heightCm: number | null;
+  latestWeight: number | null;
+  bmi: number | null;
+}
+
 interface DailyData {
   date: string;
   day: string;
@@ -43,6 +49,12 @@ function Dashboard() {
     currentWeight: null,
   });
 
+  const [profile, setProfile] = useState<ProfileData>({
+    heightCm: null,
+    latestWeight: null,
+    bmi: null,
+  });
+
   const [trends, setTrends] = useState<TrendsData>({
     dailyData: [],
     streaks: {
@@ -58,17 +70,22 @@ function Dashboard() {
   useEffect(() => {
     const fetchDashboard = async () => {
       try {
-        const [summaryResponse, trendsResponse] = await Promise.all([
-          axios.get("http://localhost:5000/api/dashboard/summary", {
-            withCredentials: true,
-          }),
-          axios.get("http://localhost:5000/api/dashboard/trends", {
-            withCredentials: true,
-          }),
-        ]);
+        const [summaryResponse, trendsResponse, profileResponse] =
+          await Promise.all([
+            axios.get("http://localhost:5000/api/dashboard/summary", {
+              withCredentials: true,
+            }),
+            axios.get("http://localhost:5000/api/dashboard/trends", {
+              withCredentials: true,
+            }),
+            axios.get<ProfileData>("http://localhost:5000/api/profile", {
+              withCredentials: true,
+            }),
+          ]);
 
         setDashboard(summaryResponse.data.dashboard);
         setTrends(trendsResponse.data.trends);
+        setProfile(profileResponse.data);
       } catch (error: unknown) {
         if (axios.isAxiosError<{ message?: string }>(error)) {
           setMessage(
@@ -101,6 +118,10 @@ function Dashboard() {
           ? `${dashboard.currentWeight} kg`
           : "-- kg",
     },
+    {
+      title: "Current BMI",
+      value: profile.bmi !== null ? profile.bmi : "--",
+    },
   ];
 
   const macros = [
@@ -120,181 +141,246 @@ function Dashboard() {
   );
 
   return (
-    <div className="min-h-screen bg-gray-50 p-8">
-      <h1 className="text-3xl font-bold text-gray-900 mb-2">
-        Dashboard
-      </h1>
+    <main className="min-h-screen w-full bg-[#080808] px-5 py-12 text-white sm:px-8 lg:px-12">
+      <div className="mx-auto w-full max-w-[1600px]">
 
-      <p className="text-gray-600 mb-8">
-        Welcome to your Satveda fitness dashboard.
-      </p>
+        {/* Page Heading */}
+        <div className="mb-12">
+          <p className="mb-3 text-sm font-bold uppercase tracking-[0.3em] text-orange-500">
+            Your fitness overview
+          </p>
 
-      {message && (
-        <p className="text-red-600 mb-4">{message}</p>
-      )}
+          <h1 className="text-4xl font-extrabold uppercase tracking-tight text-white sm:text-5xl">
+            Dashboard<span className="text-orange-500">.</span>
+          </h1>
 
-      {loading ? (
-        <p>Loading dashboard...</p>
-      ) : (
-        <>
-          {/* Summary Cards */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-            {cards.map((card) => (
-              <div
-                key={card.title}
-                className="bg-white p-6 rounded-xl shadow-sm"
-              >
-                <h2 className="text-lg font-semibold text-gray-700">
-                  {card.title}
+          <p className="mt-4 text-lg text-gray-400">
+            Welcome to your Satveda fitness dashboard. Track your progress and
+            stay consistent.
+          </p>
+        </div>
+
+        {message && (
+          <p className="mb-6 border border-red-500/30 bg-red-500/10 p-4 text-base text-red-400">
+            {message}
+          </p>
+        )}
+
+        {loading ? (
+          <p className="py-16 text-center text-xl text-gray-300">
+            Loading dashboard...
+          </p>
+        ) : (
+          <>
+            {/* Summary Cards */}
+            <section className="mb-12">
+              <div className="mb-6 flex items-center gap-3">
+                <div className="h-7 w-1 bg-orange-500" />
+                <h2 className="text-2xl font-bold uppercase tracking-wide sm:text-3xl">
+                  Today's Overview
                 </h2>
-
-                <p className="text-3xl font-bold text-green-700 mt-3">
-                  {card.value}
-                </p>
               </div>
-            ))}
-          </div>
 
-          {/* Nutrition Summary */}
-          <h2 className="text-2xl font-bold mb-4">
-            Today's Nutrition
-          </h2>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-            {macros.map((macro) => (
-              <div
-                key={macro.title}
-                className="bg-white p-6 rounded-xl shadow-sm"
-              >
-                <h3 className="text-lg font-semibold text-gray-700">
-                  {macro.title}
-                </h3>
-
-                <p className="text-2xl font-bold text-green-700 mt-3">
-                  {macro.value.toFixed(1)} {macro.unit}
-                </p>
-              </div>
-            ))}
-          </div>
-
-          {/* Streaks */}
-          <h2 className="text-2xl font-bold mb-4">
-            Activity Streaks
-          </h2>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
-            <div className="bg-white p-6 rounded-xl shadow-sm">
-              <h3 className="text-lg font-semibold text-gray-700">
-                Meal Streak
-              </h3>
-
-              <p className="text-3xl font-bold text-green-700 mt-3">
-                {trends.streaks.meal} days
-              </p>
-            </div>
-
-            <div className="bg-white p-6 rounded-xl shadow-sm">
-              <h3 className="text-lg font-semibold text-gray-700">
-                Workout Streak
-              </h3>
-
-              <p className="text-3xl font-bold text-green-700 mt-3">
-                {trends.streaks.workout} days
-              </p>
-            </div>
-          </div>
-
-          {/* 7-Day Nutrition Trends */}
-          <h2 className="text-2xl font-bold mb-4">
-            7-Day Calorie Trends
-          </h2>
-
-          <div className="bg-white p-6 rounded-xl shadow-sm mb-8">
-            {trends.dailyData.map((day) => (
-              <div key={day.date} className="mb-5">
-                <div className="flex justify-between mb-2">
-                  <span className="font-medium">{day.day}</span>
-
-                  <span className="text-gray-600">
-                    {day.calories.toFixed(1)} kcal
-                  </span>
-                </div>
-
-                <div className="w-full bg-gray-100 rounded-full h-4">
+              <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
+                {cards.map((card) => (
                   <div
-                    className="bg-green-600 h-4 rounded-full"
-                    style={{
-                      width: `${(day.calories / maxCalories) * 100}%`,
-                    }}
-                  />
-                </div>
+                    key={card.title}
+                    className="border border-white/10 bg-[#111111] p-7 transition duration-300 hover:border-orange-500/50"
+                  >
+                    <p className="text-base font-semibold uppercase tracking-wider text-gray-400">
+                      {card.title}
+                    </p>
+
+                    <p className="mt-5 text-3xl font-extrabold text-orange-500 sm:text-4xl">
+                      {card.value}
+                    </p>
+
+                    {card.title === "Current BMI" && profile.bmi === null && (
+                      <p className="mt-3 text-sm leading-6 text-gray-500">
+                        Add height and weight in Profile to calculate BMI.
+                      </p>
+                    )}
+                  </div>
+                ))}
               </div>
-            ))}
-          </div>
+            </section>
 
-          {/* 7-Day Workout Trends */}
-          <h2 className="text-2xl font-bold mb-4">
-            7-Day Workout Activity
-          </h2>
+            {/* Nutrition Summary */}
+            <section className="mb-12">
+              <div className="mb-6 flex items-center gap-3">
+                <div className="h-7 w-1 bg-orange-500" />
+                <h2 className="text-2xl font-bold uppercase tracking-wide sm:text-3xl">
+                  Today's Nutrition
+                </h2>
+              </div>
 
-          <div className="bg-white p-6 rounded-xl shadow-sm">
-            {trends.dailyData.map((day) => (
-              <div key={day.date} className="mb-5">
-                <div className="flex justify-between mb-2">
-                  <span className="font-medium">{day.day}</span>
-
-                  <span className="text-gray-600">
-                    {day.workouts} workouts ({day.workoutMinutes} min)
-                  </span>
-                </div>
-
-                <div className="w-full bg-gray-100 rounded-full h-4">
+              <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
+                {macros.map((macro) => (
                   <div
-                    className="bg-blue-600 h-4 rounded-full"
-                    style={{
-                      width: `${(day.workouts / maxWorkouts) * 100}%`,
-                    }}
-                  />
+                    key={macro.title}
+                    className="border border-white/10 bg-[#111111] p-7 transition duration-300 hover:border-orange-500/50"
+                  >
+                    <h3 className="text-lg font-semibold text-gray-300">
+                      {macro.title}
+                    </h3>
+
+                    <p className="mt-4 text-3xl font-extrabold text-orange-500">
+                      {macro.value.toFixed(1)} {macro.unit}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </section>
+
+            {/* Activity Streaks */}
+            <section className="mb-12">
+              <div className="mb-6 flex items-center gap-3">
+                <div className="h-7 w-1 bg-orange-500" />
+                <h2 className="text-2xl font-bold uppercase tracking-wide sm:text-3xl">
+                  Activity Streaks
+                </h2>
+              </div>
+
+              <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+                <div className="border border-white/10 bg-[#111111] p-8">
+                  <p className="text-lg font-semibold uppercase tracking-wider text-gray-400">
+                    Meal Streak
+                  </p>
+
+                  <p className="mt-4 text-4xl font-extrabold text-orange-500 sm:text-5xl">
+                    {trends.streaks.meal}
+                    <span className="ml-2 text-xl font-semibold text-gray-400">
+                      days
+                    </span>
+                  </p>
+                </div>
+
+                <div className="border border-white/10 bg-[#111111] p-8">
+                  <p className="text-lg font-semibold uppercase tracking-wider text-gray-400">
+                    Workout Streak
+                  </p>
+
+                  <p className="mt-4 text-4xl font-extrabold text-orange-500 sm:text-5xl">
+                    {trends.streaks.workout}
+                    <span className="ml-2 text-xl font-semibold text-gray-400">
+                      days
+                    </span>
+                  </p>
                 </div>
               </div>
-            ))}
-          </div>
+            </section>
 
-          {/* Weight Progress */}
-          <h2 className="text-2xl font-bold mb-4 mt-8">
-            Weight Progress
-          </h2>
+            {/* 7-Day Nutrition Trends */}
+            <section className="mb-12">
+              <div className="mb-6 flex items-center gap-3">
+                <div className="h-7 w-1 bg-orange-500" />
+                <h2 className="text-2xl font-bold uppercase tracking-wide sm:text-3xl">
+                  7-Day Calorie Trends
+                </h2>
+              </div>
 
-          <div className="bg-white p-6 rounded-xl shadow-sm">
-            {trends.weightData.length === 0 ? (
-              <p className="text-gray-600">
-                No weight entries recorded in the last 7 days.
-              </p>
-            ) : (
-              trends.weightData.map((entry) => (
-                <div
-                  key={entry.date}
-                  className="flex justify-between border-b py-4"
-                >
-                  <span className="font-medium">
-                    {new Date(
-                      `${entry.date}T00:00:00`
-                    ).toLocaleDateString("en-US", {
-                      day: "numeric",
-                      month: "short",
-                    })}
-                  </span>
+              <div className="border border-white/10 bg-[#111111] p-6 sm:p-9">
+                {trends.dailyData.map((day) => (
+                  <div key={day.date} className="mb-8 last:mb-0">
+                    <div className="mb-3 flex items-center justify-between gap-4">
+                      <span className="text-lg font-semibold text-white sm:text-xl">
+                        {day.day}
+                      </span>
 
-                  <span className="font-bold text-green-700">
-                    {entry.weight} kg
-                  </span>
-                </div>
-              ))
-            )}
-          </div>
-        </>
-      )}
-    </div>
+                      <span className="text-base font-semibold text-orange-500 sm:text-lg">
+                        {day.calories.toFixed(1)} kcal
+                      </span>
+                    </div>
+
+                    <div className="h-5 w-full overflow-hidden rounded-full bg-white/10">
+                      <div
+                        className="h-5 rounded-full bg-orange-500 transition-all duration-500"
+                        style={{
+                          width: `${(day.calories / maxCalories) * 100}%`,
+                        }}
+                      />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </section>
+
+            {/* 7-Day Workout Trends */}
+            <section className="mb-12">
+              <div className="mb-6 flex items-center gap-3">
+                <div className="h-7 w-1 bg-orange-500" />
+                <h2 className="text-2xl font-bold uppercase tracking-wide sm:text-3xl">
+                  7-Day Workout Activity
+                </h2>
+              </div>
+
+              <div className="border border-white/10 bg-[#111111] p-6 sm:p-9">
+                {trends.dailyData.map((day) => (
+                  <div key={day.date} className="mb-8 last:mb-0">
+                    <div className="mb-3 flex items-center justify-between gap-4">
+                      <span className="text-lg font-semibold text-white sm:text-xl">
+                        {day.day}
+                      </span>
+
+                      <span className="text-base font-semibold text-orange-500 sm:text-lg">
+                        {day.workouts} workouts ({day.workoutMinutes} min)
+                      </span>
+                    </div>
+
+                    <div className="h-5 w-full overflow-hidden rounded-full bg-white/10">
+                      <div
+                        className="h-5 rounded-full bg-orange-500 transition-all duration-500"
+                        style={{
+                          width: `${(day.workouts / maxWorkouts) * 100}%`,
+                        }}
+                      />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </section>
+
+            {/* Weight Progress */}
+            <section className="mb-8">
+              <div className="mb-6 flex items-center gap-3">
+                <div className="h-7 w-1 bg-orange-500" />
+                <h2 className="text-2xl font-bold uppercase tracking-wide sm:text-3xl">
+                  Weight Progress
+                </h2>
+              </div>
+
+              <div className="border border-white/10 bg-[#111111] p-6 sm:p-9">
+                {trends.weightData.length === 0 ? (
+                  <p className="text-lg leading-8 text-gray-400">
+                    No weight entries recorded in the last 7 days.
+                  </p>
+                ) : (
+                  trends.weightData.map((entry) => (
+                    <div
+                      key={entry.date}
+                      className="flex items-center justify-between border-b border-white/10 py-5 last:border-0"
+                    >
+                      <span className="text-lg font-semibold text-gray-300">
+                        {new Date(
+                          `${entry.date}T00:00:00`
+                        ).toLocaleDateString("en-US", {
+                          day: "numeric",
+                          month: "short",
+                        })}
+                      </span>
+
+                      <span className="text-xl font-bold text-orange-500">
+                        {entry.weight} kg
+                      </span>
+                    </div>
+                  ))
+                )}
+              </div>
+            </section>
+          </>
+        )}
+      </div>
+    </main>
   );
 }
 

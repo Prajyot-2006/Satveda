@@ -179,7 +179,7 @@ function Premium() {
         },
 
         theme: {
-          color: "#6366f1",
+          color: "#f97316",
         },
       };
 
@@ -203,40 +203,40 @@ function Premium() {
   };
 
   return (
-    <div className="min-h-screen bg-[#0b0b14] text-white px-6 py-16">
-      <div className="max-w-7xl mx-auto">
-        <div className="text-center mb-14">
-          <h1 className="text-4xl md:text-5xl font-bold mb-4">
-            Unlock AI Coach
+    <div className="min-h-screen bg-[#080808] px-6 py-16 text-white">
+      <div className="mx-auto max-w-7xl">
+        <div className="mb-14 text-center">
+          <h1 className="mb-4 text-4xl font-bold md:text-5xl">
+            Unlock <span className="text-orange-500">AI Coach</span>
           </h1>
 
-          <p className="text-gray-400 text-lg">
+          <p className="text-lg text-gray-400">
             Get personalized nutrition insights and coaching powered by AI
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+        <div className="grid grid-cols-1 gap-8 md:grid-cols-3">
           {plans.map((plan) => (
             <div
               key={plan.id}
-              className={`relative rounded-3xl border p-8 flex flex-col transition duration-300 hover:-translate-y-2 ${
+              className={`relative flex flex-col rounded-2xl border p-8 transition duration-300 hover:-translate-y-2 ${
                 plan.bestValue
-                  ? "border-indigo-400 bg-gradient-to-br from-[#17152d] to-[#251b38]"
-                  : "border-gray-700 bg-gradient-to-br from-[#171727] to-[#202b48]"
+                  ? "border-orange-500 bg-[#171717] shadow-[0_0_30px_rgba(249,115,22,0.12)]"
+                  : "border-white/10 bg-[#111111] hover:border-orange-500/50"
               }`}
             >
               {plan.bestValue && (
-                <span className="absolute -top-4 left-1/2 -translate-x-1/2 bg-indigo-500 px-5 py-2 rounded-full text-sm font-semibold">
+                <span className="absolute -top-4 left-1/2 -translate-x-1/2 rounded-full bg-orange-600 px-5 py-2 text-sm font-semibold text-white">
                   ♛ Best Value
                 </span>
               )}
 
-              <h2 className="text-2xl font-bold mb-4">
+              <h2 className="mb-4 text-2xl font-bold">
                 {plan.name}
               </h2>
 
-              <div className="flex items-baseline gap-2 mb-4">
-                <span className="text-4xl md:text-5xl font-bold">
+              <div className="mb-4 flex items-baseline gap-2">
+                <span className="text-4xl font-bold md:text-5xl">
                   ₹{plan.price}
                 </span>
 
@@ -246,31 +246,31 @@ function Premium() {
               </div>
 
               {plan.savings ? (
-                <p className="text-indigo-400 font-medium mb-3">
+                <p className="mb-3 font-medium text-orange-500">
                   {plan.savings}
                 </p>
               ) : (
-                <p className="text-gray-400 mb-3">
+                <p className="mb-3 text-gray-400">
                   {plan.description}
                 </p>
               )}
 
               {plan.savings && (
-                <p className="text-gray-400 mb-3">
+                <p className="mb-3 text-gray-400">
                   {plan.id === "quarterly"
                     ? "Save 7% vs monthly"
                     : "Best value — save 25%"}
                 </p>
               )}
 
-              <ul className="space-y-5 my-6 flex-grow">
+              <ul className="my-6 flex-grow space-y-5">
                 {features.map((feature) => (
                   <li
                     key={feature}
                     className="flex items-start gap-3"
                   >
-                    <span className="text-indigo-400">✓</span>
-                    <span>{feature}</span>
+                    <span className="font-bold text-orange-500">✓</span>
+                    <span className="text-gray-200">{feature}</span>
                   </li>
                 ))}
               </ul>
@@ -278,10 +278,10 @@ function Premium() {
               <button
                 onClick={() => handlePayment(plan)}
                 disabled={loadingPlan !== null}
-                className={`w-full py-4 rounded-xl font-semibold transition disabled:opacity-50 ${
+                className={`w-full rounded-xl py-4 font-semibold text-white transition disabled:opacity-50 ${
                   plan.bestValue
-                    ? "bg-indigo-500 hover:bg-indigo-600"
-                    : "bg-gray-300 text-white hover:bg-gray-400"
+                    ? "bg-orange-600 hover:bg-orange-700"
+                    : "border border-orange-500/50 bg-[#222222] hover:bg-orange-600"
                 }`}
               >
                 {loadingPlan === plan.id
@@ -293,7 +293,7 @@ function Premium() {
         </div>
 
         {message && (
-          <p className="text-center mt-8 text-sm" role="status">
+          <p className="mt-8 text-center text-sm" role="status">
             {message}
           </p>
         )}
