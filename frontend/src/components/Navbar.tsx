@@ -17,6 +17,7 @@ function Navbar() {
         await axios.get("https://satveda.onrender.com/api/auth/me", {
           withCredentials: true,
         });
+
         setIsLoggedIn(true);
       } catch {
         setIsLoggedIn(false);
@@ -24,6 +25,12 @@ function Navbar() {
     };
 
     checkLogin();
+
+    window.addEventListener("auth-change", checkLogin);
+
+    return () => {
+      window.removeEventListener("auth-change", checkLogin);
+    };
   }, []);
 
   const handleLogout = async (): Promise<void> => {

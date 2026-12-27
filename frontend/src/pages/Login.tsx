@@ -35,7 +35,10 @@ function Login() {
       );
 
       setMessage(response.data.message || "Login successful!");
-      navigate("/nutrition");
+
+      window.dispatchEvent(new Event("auth-change"));
+
+      navigate("/");
     } catch (error: unknown) {
       setMessage(
         axios.isAxiosError<ErrorResponse>(error)
